@@ -226,6 +226,8 @@ Set `EVAL_LIMIT=20` to run a subset picked round-robin across sources (the free 
 | naive | 0.965 | 0.909 | 0.915 | 1.000 | 13.3 s |
 | crag | 0.965 | 0.934 | 0.869 | 0.975 | 15.4 s |
 
+Both pipelines found the right source for all 20 questions. Tightening the answer prompt (cite only what a passage states, skip unasked-for Finance Act history) raised crag faithfulness from 0.824 to 0.965. Crag still trails naive on context precision and is about 2 s slower, so it has not yet earned its extra steps. With 20 questions, one answer moves a score by about 0.05; the full 45-question run is still to do.
+
 ## Known limits
 
 - The section heading parser targets Pakistani statute layout. SROs and circulars will likely need their own rules.
