@@ -41,6 +41,18 @@ def index():
     return FileResponse(UI)
 
 
+# Serve the two extra static assets the UI is split into (CSS + JS).
+# Static-file serving only — no application logic.
+@app.get("/styles.css")
+def styles():
+    return FileResponse(UI.parent / "styles.css", media_type="text/css")
+
+
+@app.get("/app.js")
+def app_js():
+    return FileResponse(UI.parent / "app.js", media_type="text/javascript")
+
+
 @app.get("/health")
 def health():
     with pool.connection() as conn:
