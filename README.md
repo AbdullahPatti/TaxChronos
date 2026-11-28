@@ -224,7 +224,7 @@ Set `EVAL_LIMIT=20` to run a subset picked round-robin across sources (the free 
 | Pipeline | Faithfulness | Answer relevancy | Context precision | Context recall | p50 latency |
 |---|---|---|---|---|---|
 | naive | 0.965 | 0.909 | 0.915 | 1.000 | 13.3 s |
-| crag | 0.824 | 0.946 | 0.894 | 0.950 | 16.2 s |
+| crag | 0.965 | 0.934 | 0.869 | 0.975 | 15.4 s |
 
 ## Known limits
 
