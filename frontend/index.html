@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="TaxChronos — a time-aware, self-correcting RAG system for Pakistani tax law. Ask in English, Urdu or Roman Urdu and get an answer grounded in the statute, cited to the section, for any date.">
+<meta name="description" content="TaxChronos: a time-aware, self-correcting RAG system for Pakistani tax law. Ask in English, Urdu or Roman Urdu and get an answer grounded in the statute, cited to the section, for any date.">
 <meta name="color-scheme" content="light dark">
-<title>TaxChronos — Pakistani tax law, as of any date</title>
+<title>TaxChronos: Pakistani tax law, as of any date</title>
 
-<!-- Inline SVG favicon (data URI — no external request, avoids a 404). -->
+<!-- Inline SVG favicon (data URI, no external request, avoids a 404). -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230B0B0F'/%3E%3Ccircle cx='12' cy='12' r='6.3' fill='none' stroke='%23FFC300' stroke-width='2'/%3E%3Cpath d='M12 8.4V12l2.4 1.5' fill='none' stroke='%23FFC300' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
 <!-- Only external resource permitted: Google Fonts (Noto Nastaliq Urdu for Urdu
@@ -105,7 +105,7 @@
       <div class="container hero__grid">
         <div class="hero__copy">
           <h1 id="home-h1">Pakistani tax law, as it stood on any date.</h1>
-          <p class="hero__sub">Answers in English, Urdu or Roman Urdu — cited to the section, for the law in force on the date you choose.</p>
+          <p class="hero__sub">Answers in English, Urdu or Roman Urdu, cited to the section, for the law in force on the date you choose.</p>
           <div class="hero__cta">
             <a class="btn btn-primary" href="#ask" data-link>Ask a question</a>
             <a class="btn btn-secondary" href="#how" data-link>How it works</a>
@@ -164,7 +164,7 @@
             <h3>Law as of any date</h3>
             <p class="tile__sub">Every chunk carries the dates it was in force, so you can read the law as it stood in a past tax year.</p>
             <div class="tile__demo">
-              Division IVA minimum tax: <span class="was">a flat 1%</span> before July 2022 — pick an earlier date and you get the old rate.
+              Division IVA minimum tax: <span class="was">a flat 1%</span> before July 2022. Pick an earlier date and you get the old rate.
             </div>
           </div>
 
@@ -190,7 +190,7 @@
   </section>
 
   <!-- ====================================================================
-       #ask — the main app
+       #ask: the main app
        ==================================================================== -->
   <section class="page" id="page-ask" aria-labelledby="ask-h1">
     <div class="ask">
@@ -201,7 +201,7 @@
           <!-- Empty state (hidden once a conversation starts) -->
           <div class="ask__empty" id="askEmpty">
             <h1>Ask the law, in your own words.</h1>
-            <p>Income tax, sales tax, withholding, foreign exchange — cited to the section and the date it was in force.</p>
+            <p>Income tax, sales tax, withholding, foreign exchange. Cited to the section and the date it was in force.</p>
             <div class="ask__chips" id="askChips"><!-- injected by app.js --></div>
           </div>
 
@@ -239,7 +239,7 @@
             </button>
           </div>
         </form>
-        <p class="composer__note">Not legal advice — check the cited section before you act on it. Enter sends · Shift+Enter for a new line.</p>
+        <p class="composer__note">Not legal advice. Check the cited section before you act on it. Enter sends · Shift+Enter for a new line.</p>
       </div>
     </div>
   </section>
@@ -253,7 +253,7 @@
         <div class="section__head reveal">
           <div class="eyebrow">How it works</div>
           <h2 id="how-h1">Corrective RAG, step by step.</h2>
-          <p>Every question runs through the same inspectable pipeline: route, retrieve, grade, an optional rewrite, then generate. About 13–15 seconds, three LLM calls (five if it rewrites).</p>
+          <p>Every question runs through the same inspectable pipeline: route, retrieve, grade, an optional rewrite, then generate. About 13-15 seconds, three LLM calls (five if it rewrites).</p>
         </div>
 
         <!-- Inline SVG flow diagram -->
@@ -319,7 +319,7 @@
         <div class="section__head reveal">
           <div class="eyebrow">The corpus</div>
           <h2 id="src-h1">12 official documents, indexed once.</h2>
-          <p>Every answer is grounded in these primary sources — FBR statutes and guides, a provincial act, and the State Bank's Foreign Exchange Manual.</p>
+          <p>Every answer is grounded in these primary sources: FBR statutes and guides, a provincial act, and the State Bank's Foreign Exchange Manual.</p>
         </div>
 
         <div class="stats reveal">
@@ -343,7 +343,7 @@
           <div class="eyebrow">Evaluation</div>
           <h2 id="eval-h1">Does the correction earn its keep?</h2>
         </div>
-        <p class="eval-note reveal">On a 20-question subset (judged by gemini-3.5-flash-lite), <strong>crag matches naive on faithfulness</strong> and edges ahead on answer relevancy — but it <strong>trails on context precision</strong> and runs about <strong>2 seconds slower</strong>, so the extra steps haven't yet paid for themselves. Both pipelines found the right source for all 20 questions.</p>
+        <p class="eval-note reveal">On a 20-question subset (judged by gemini-3.5-flash-lite), <strong>crag matches naive on faithfulness</strong> and edges ahead on answer relevancy, but it <strong>trails on context precision</strong> and runs about <strong>2 seconds slower</strong>, so the extra steps haven't yet paid for themselves. Both pipelines found the right source for all 20 questions.</p>
 
         <div class="metrics reveal" id="metricCards"><!-- injected by app.js --></div>
 

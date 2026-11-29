@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TaxChronos — front-end logic
+   TaxChronos front-end logic
    Plain vanilla JS, no framework, no build step. Served by FastAPI at /app.js.
 
    Responsibilities:
@@ -17,7 +17,7 @@
        event: answer data {answer, citations[], as_of, language}
        event: error  data {message}
      429 is a normal HTTP error (not an SSE event) with {detail}.
-     Language is NOT sent to the API — the router detects it and returns it.
+     Language is NOT sent to the API; the router detects it and returns it.
    ========================================================================== */
 'use strict';
 
@@ -183,12 +183,12 @@ const STORY = [
   { n: '1', title: 'Route', body: ['One fast call reads your message: it detects the language, classifies intent, and rewrites the question as a precise English query in the vocabulary of the statute. Greetings and off-topic messages are answered here and never touch retrieval.'],
     demo: { from: 'freelancer ki income pe tax kitna', to: 'income tax rate export proceeds IT services PSEB section 154A' } },
   { n: '2', title: 'Retrieve', body: ['Hybrid search over Supabase Postgres: <code>pgvector</code> finds passages by meaning, while full-text search finds exact tokens like <code>154A</code> or <code>0.25%</code>. The two ranked lists are fused with Reciprocal Rank Fusion (RRF), and an as-of date filter keeps only the law in force on your chosen date. Twelve candidates come back.'] },
-  { n: '3', title: 'Grade', body: ['A fast model labels every candidate relevant, ambiguous or irrelevant. Only the useful passages — plus a few ambiguous ones as support, up to six — reach the answer, so grading doubles as reranking.'] },
+  { n: '3', title: 'Grade', body: ['A fast model labels every candidate relevant, ambiguous or irrelevant. Only the useful passages (plus a few ambiguous ones as support, up to six) reach the answer, so grading doubles as reranking.'] },
   { n: '4', title: 'Rewrite', body: ['If nothing relevant comes back, the query is rewritten once, pointed at the likely section, schedule or division (tax rates live in the First Schedule, exemptions in the Second), and retrieval runs again. This is the one corrective loop.'] },
   { n: '5', title: 'Generate', body: ['The strongest model writes the answer in your language, cites every claim with <code>[n]</code>, and names the Finance Act behind a change when you ask about history or a date. If retrieval found nothing, it says so rather than guessing.'] },
   { clock: true, title: 'Time awareness', body: [
       'Every chunk carries <code>effective_from</code> and <code>effective_to</code>. The consolidated FBR text is the law as amended up to 30&nbsp;June&nbsp;2026; its footnotes record each change, so superseded wording becomes its own chunk with an end date. <code>hybrid_search</code> keeps only chunks where <code>effective_from ≤ as_of &lt; effective_to</code>.',
-      'Pick a past date in the composer and you read the law as it stood then — for example, Division&nbsp;IVA minimum tax was a flat 1% before July&nbsp;2022.'] },
+      'Pick a past date in the composer and you read the law as it stood then. For example, Division&nbsp;IVA minimum tax was a flat 1% before July&nbsp;2022.'] },
 ];
 function initStory() {
   const wrap = $('#howStory');
@@ -216,7 +216,7 @@ const DOCS = [
   { id: 'FA_2026', title: 'Finance Act, 2026', pages: '256', chunks: '276' },
   { id: 'PSTS_2012', title: 'Punjab Sales Tax on Services Act, 2012', pages: '100', chunks: '167' },
   { id: 'WHT_CARD_2026', title: 'FBR Withholding Tax Rate Card', pages: '18', chunks: '39' },
-  { id: 'FEM_06 · 10 · 12 · 14 · 21', title: 'SBP Foreign Exchange Manual', chapters: 'Chapters 6, 10, 12, 14, 21 — combined', pages: '110', chunks: '251' },
+  { id: 'FEM_06 · 10 · 12 · 14 · 21', title: 'SBP Foreign Exchange Manual', chapters: 'Chapters 6, 10, 12, 14, 21 (combined)', pages: '110', chunks: '251' },
   { id: 'IRIS_MANUAL', title: 'FBR IRIS 2.0 Return Filing Manual', pages: '23', chunks: '23' },
 ];
 function initDocs() {
@@ -239,7 +239,7 @@ const METRICS = [
   { name: 'Answer relevancy', hint: 'How well the answer addresses the question', naive: 0.909, crag: 0.934, scale: 1, fmt: (v) => v.toFixed(3) },
   { name: 'Context precision', hint: 'Share of retrieved context that is useful', naive: 0.915, crag: 0.869, scale: 1, fmt: (v) => v.toFixed(3) },
   { name: 'Context recall', hint: 'Share of needed context that was retrieved', naive: 1.000, crag: 0.975, scale: 1, fmt: (v) => v.toFixed(3) },
-  { name: 'p50 latency', hint: 'Median time to answer — lower is better', naive: 13.3, crag: 15.4, scale: 18, fmt: (v) => v.toFixed(1) + ' s' },
+  { name: 'p50 latency', hint: 'Median time to answer (lower is better)', naive: 13.3, crag: 15.4, scale: 18, fmt: (v) => v.toFixed(1) + ' s' },
 ];
 function barRow(label, value, scale, cls, fmt) {
   const row = el('div', 'bar-row');

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TaxChronos — stylesheet
+   TaxChronos stylesheet
    Plain CSS, no build step. Served by FastAPI at /styles.css.
 
    Design language: Apple.com (bold centred headlines, generous white space,
@@ -49,7 +49,7 @@
    All text/background pairs are checked for WCAG AA (see verify step).
    -------------------------------------------------------------------------- */
 
-/* 3 — Midnight Gold (DEFAULT, dark): midnight #0B0B0F, white, golden #FFC300 */
+/* 3. Midnight Gold (DEFAULT, dark): midnight #0B0B0F, white, golden #FFC300 */
 :root,
 html[data-theme="midnight-gold"] {
   --bg: #0B0B0F;
@@ -61,7 +61,7 @@ html[data-theme="midnight-gold"] {
   --on-accent: #1A1400;
   --accent-2: #FFDA5C;
   --border: #2B2B36;
-  --accent-text: #FFC300;        /* accent used AS small text — AA-safe on --bg */
+  --accent-text: #FFC300;        /* accent used AS small text, AA-safe on --bg */
   --on-alt: #FFFBEF;
   --muted-alt: #D8CBA0;
   --accent-soft: rgba(255, 195, 0, .14);
@@ -70,7 +70,7 @@ html[data-theme="midnight-gold"] {
   color-scheme: dark;
 }
 
-/* 1 — Ember (light): red-orange #FF4500, snowy white #FFFAFA, yellow #FFD60A */
+/* 1. Ember (light): red-orange #FF4500, snowy white #FFFAFA, yellow #FFD60A */
 html[data-theme="ember"] {
   --bg: #FFF6F2;
   --surface: #FFFFFF;
@@ -90,7 +90,7 @@ html[data-theme="ember"] {
   color-scheme: light;
 }
 
-/* 2 — Pigeon Lime (light): pigeon #8A97A8, acid lime #B0FF1A, almond #EFDECD */
+/* 2. Pigeon Lime (light): pigeon #8A97A8, acid lime #B0FF1A, almond #EFDECD */
 html[data-theme="pigeon-lime"] {
   --bg: #EFE4D4;
   --surface: #FBF6EE;
@@ -110,7 +110,7 @@ html[data-theme="pigeon-lime"] {
   color-scheme: light;
 }
 
-/* 4 — Ivory Neon (light): ivory #FFFDF2, midnight #0D0D12, neon green #39FF14 */
+/* 4. Ivory Neon (light): ivory #FFFDF2, midnight #0D0D12, neon green #39FF14 */
 html[data-theme="ivory-neon"] {
   --bg: #FFFDF2;
   --surface: #FFFFFF;
@@ -130,7 +130,7 @@ html[data-theme="ivory-neon"] {
   color-scheme: light;
 }
 
-/* 5 — Sunset Powder (light): powder blue #B0E0E6, lavender white #F7F5FF,
+/* 5. Sunset Powder (light): powder blue #B0E0E6, lavender white #F7F5FF,
        sunset peach #FFB38A */
 html[data-theme="sunset-powder"] {
   --bg: #F6F4FF;
@@ -151,7 +151,7 @@ html[data-theme="sunset-powder"] {
   color-scheme: light;
 }
 
-/* 6 — Teal Lime (dark): midnight teal #0B3C49, soft pearl #F4F1EA,
+/* 6. Teal Lime (dark): midnight teal #0B3C49, soft pearl #F4F1EA,
        neon lime #C6FF00 */
 html[data-theme="teal-lime"] {
   --bg: #082E38;
@@ -172,7 +172,7 @@ html[data-theme="teal-lime"] {
   color-scheme: dark;
 }
 
-/* 7 — Graphite Sun (dark): graphite #2B2D31, cloud white #F5F7FA,
+/* 7. Graphite Sun (dark): graphite #2B2D31, cloud white #F5F7FA,
        sunshine yellow #FFD93D */
 html[data-theme="graphite-sun"] {
   --bg: #1F2124;
@@ -193,7 +193,7 @@ html[data-theme="graphite-sun"] {
   color-scheme: dark;
 }
 
-/* 8 — Forest Coral (light): forest #1F4D3A, cream #FFF8E7, coral #FF7F6B */
+/* 8. Forest Coral (light): forest #1F4D3A, cream #FFF8E7, coral #FF7F6B */
 html[data-theme="forest-coral"] {
   --bg: #FFF8E7;
   --surface: #FFFFFF;
@@ -382,7 +382,7 @@ button { font-family: inherit; }
 .section__head p { color: var(--text-muted); font-size: clamp(17px, 2vw, 20px); margin-top: 16px; }
 
 /* --------------------------------------------------------------------------
-   7. HOME — Dropbox-style hero with floating product cards
+   7. HOME: Dropbox-style hero with floating product cards
    -------------------------------------------------------------------------- */
 .hero { padding: clamp(48px, 7vw, 96px) 0 clamp(56px, 8vw, 104px); }
 .hero__grid {
@@ -467,7 +467,7 @@ button { font-family: inherit; }
 .tile--alt .tile__demo .was { color: var(--muted-alt); }
 
 /* --------------------------------------------------------------------------
-   8. ASK — the main app
+   8. ASK: the main app
    -------------------------------------------------------------------------- */
 .ask { flex: 1; display: flex; flex-direction: column; width: 100%; }
 .ask__scroll { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
@@ -715,7 +715,7 @@ button { font-family: inherit; }
 .drawer__amend li::before { content: ""; position: absolute; left: 0; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 
 /* --------------------------------------------------------------------------
-   9. HOW IT WORKS — vertical story + SVG flow diagram
+   9. HOW IT WORKS: vertical story + SVG flow diagram
    -------------------------------------------------------------------------- */
 .flow { max-width: 920px; margin: 0 auto clamp(48px, 7vw, 80px); }
 .flow svg { width: 100%; height: auto; }
@@ -747,7 +747,7 @@ button { font-family: inherit; }
 .story__step .mini-demo .was { color: var(--text-muted); text-decoration: line-through; }
 
 /* --------------------------------------------------------------------------
-   10. SOURCES — document cards + stats
+   10. SOURCES: document cards + stats
    -------------------------------------------------------------------------- */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 820px; margin: 0 auto clamp(44px, 6vw, 72px); }
 .stat {
@@ -772,7 +772,7 @@ button { font-family: inherit; }
 .doc__num span { font-size: 12px; color: var(--text-muted); }
 
 /* --------------------------------------------------------------------------
-   11. EVALUATION — table + bar visuals
+   11. EVALUATION: table + bar visuals
    -------------------------------------------------------------------------- */
 .eval-note {
   max-width: 760px; margin: 0 auto clamp(40px, 6vw, 64px); text-align: center;
