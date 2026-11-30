@@ -15,7 +15,11 @@ THINKING = {"fast": os.getenv("FAST_THINKING", "minimal"), "smart": os.getenv("S
 EMBEDDER = "gemini-embedding-001"
 DIMENSIONS = 768
 
-QUICK = types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=3, initial_delay=1, max_delay=8))
+# Quota errors (429) are not retried on the same model: generate() moves straight to the next model,
+# which answers in seconds instead of waiting out the free-tier limit.
+QUICK = types.HttpOptions(
+    retry_options=types.HttpRetryOptions(attempts=2, initial_delay=1, max_delay=4, http_status_codes=[500, 502, 503, 504])
+)
 PATIENT = types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=8, initial_delay=5, max_delay=90))
 
 client = None
@@ -62,6 +66,26 @@ def generate(model, prompt, config):
                 # This model does not accept the thinking level: ask it again with its default.
                 return generate(candidate, prompt, config.model_copy(update={"thinking_config": None}))
             if candidate == chain[-1] or not can_fall_back(error):
+                raise
+
+
+def stream(prompt, model=SMART, think=True):
+    """Yield the answer text piece by piece, falling back to the next model only if nothing was sent yet."""
+    config = types.GenerateContentConfig(temperature=0, thinking_config=thinking(THINKING["smart"]) if think else None)
+    chain = [model] + [m for m in FALLBACKS if m != model]
+    for candidate in chain:
+        sent = False
+        try:
+            for chunk in get_client().models.generate_content_stream(model=candidate, contents=prompt, config=config):
+                if chunk.text:
+                    sent = True
+                    yield chunk.text
+            return
+        except errors.APIError as error:
+            if rejects_thinking(error, config) and not sent:
+                yield from stream(prompt, candidate, think=False)
+                return
+            if sent or candidate == chain[-1] or not can_fall_back(error):
                 raise
 
 

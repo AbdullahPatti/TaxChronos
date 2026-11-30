@@ -151,7 +151,8 @@ def ask(body: Question, request: Request):
 
 @app.post("/chat")
 def chat(body: Question, request: Request):
-    """Stream each graph step as an SSE `step` event, then the answer as `answer` (or `error`)."""
+    """Stream each graph step as an SSE `step` event, the answer text as `token` events while it is
+    written, then the final answer with citations as `answer` (or `error`)."""
     hit = cached(body)
     if not hit:
         throttle(client_ip(request))
@@ -161,15 +162,23 @@ def chat(body: Question, request: Request):
             yield event("step", {"node": "cache", "query": hit.get("query")})
             yield event("answer", hit)
             return
-        query = None
+        query, start, timings = None, time.monotonic(), []
+        mark = start
         try:
-            for update in graph.stream({"question": body.question, "as_of": body.as_of}, stream_mode="updates"):
-                for node, state in update.items():
+            for mode, chunk in graph.stream({"question": body.question, "as_of": body.as_of}, stream_mode=["updates", "custom"]):
+                if mode == "custom":
+                    yield event("token", {"text": chunk["token"]})
+                    continue
+                for node, state in chunk.items():
+                    now = time.monotonic()
+                    timings.append(f"{node} {now - mark:.1f}s")
+                    mark = now
                     query = (state or {}).get("query") or query
                     yield event("step", {"node": node, "query": (state or {}).get("query")})
                     if state and "response" in state:
                         remember(body, {**state["response"], "query": query})
                         yield event("answer", state["response"])
+            log.info("answered in %.1fs: %s", time.monotonic() - start, ", ".join(timings))
         except Exception:
             log.exception("answering failed")
             yield event("error", {"message": "Something went wrong while answering. Please try again."})

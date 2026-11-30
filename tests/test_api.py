@@ -1,3 +1,4 @@
+import json
 from datetime import date
 
 import pytest
@@ -15,10 +16,12 @@ class FakeGraph:
 
     def stream(self, state, stream_mode):
         self.calls.append(state)
-        yield {"route": {"query": "income tax rate"}}
+        yield "updates", {"route": {"query": "income tax rate"}}
         if self.fail:
             raise RuntimeError("model down")
-        yield {"generate": {"response": ANSWER}}
+        yield "custom", {"token": "Tax is "}
+        yield "custom", {"token": "1% [1]."}
+        yield "updates", {"generate": {"response": ANSWER}}
 
     def invoke(self, state):
         self.calls.append(state)
@@ -73,7 +76,9 @@ def test_chat_streams_steps_then_answer(client):
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     names = [name for name, _ in events(response.text)]
-    assert names == ["step", "step", "answer"]
+    assert names == ["step", "token", "token", "step", "answer"]
+    tokens = [json.loads(data)["text"] for name, data in events(response.text) if name == "token"]
+    assert "".join(tokens) == "Tax is 1% [1]."
     assert main.graph.calls == [{"question": "tax on freelancers?", "as_of": date(2021, 1, 15)}]
 
 

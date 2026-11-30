@@ -16,7 +16,13 @@ def fake_llm(monkeypatch, replies, docs):
         reply = replies[calls[-1]]
         return reply.pop(0) if isinstance(reply, list) else reply
 
+    def stream(prompt, model=g.llm.SMART):
+        calls.append("answer")
+        text = replies["answer"]
+        yield from (text[i:i + 5] for i in range(0, len(text), 5))
+
     monkeypatch.setattr(g.llm, "ask", ask)
+    monkeypatch.setattr(g.llm, "stream", stream)
     monkeypatch.setattr(g.llm, "embed", lambda texts, task=None: [[0.0] * 3 for _ in texts])
     monkeypatch.setattr(g.store, "search", lambda query, embedding, as_of=None: docs)
     return calls
@@ -67,3 +73,11 @@ def test_ambiguous_only_still_answers_after_rewrite(monkeypatch):
     response = g.answer("question")["response"]
     assert calls == ["Route", "Grades", "Rewrite", "Grades", "answer"]
     assert len(response["citations"]) == 1
+
+
+def test_answer_is_streamed_as_tokens(monkeypatch):
+    fake_llm(monkeypatch, {"Route": route(), "Grades": g.Grades(relevant=[1], ambiguous=[]), "answer": "The rate is 1% [1]."}, [doc(1)])
+    parts = list(g.graph.stream({"question": "rate?"}, stream_mode=["updates", "custom"]))
+    tokens = [chunk["token"] for mode, chunk in parts if mode == "custom"]
+    assert len(tokens) > 1 and "".join(tokens) == "The rate is 1% [1]."
+    assert parts[-1][0] == "updates" and parts[-1][1]["generate"]["response"]["answer"] == "The rate is 1% [1]."
