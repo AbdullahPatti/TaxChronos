@@ -194,7 +194,7 @@ Dockerfile              container image; docker-compose.yml runs it locally
 ```bash
 pip install -r requirements.txt
 cp .env.example .env                 # GOOGLE_API_KEY and DATABASE_URL
-uvicorn api.main:app --reload        # http://localhost:8000
+python run.py                        # starts the server and opens http://localhost:8000 in your browser
 ```
 
 That is all a teammate needs: the index is already in Supabase. Only when documents change:
@@ -222,7 +222,9 @@ curl -s localhost:8000/ask -H 'Content-Type: application/json' \
   -d '{"question": "freelancer ki income pe tax kitna hai?"}'
 ```
 
-Optional settings: `ALLOWED_ORIGINS` (comma-separated, enables CORS for a frontend on another domain), `REQUESTS_PER_MINUTE`, `DB_POOL_SIZE`, `FAST_MODEL`, `SMART_MODEL`, `FALLBACK_MODEL`.
+Repeated questions (same wording, same date) are answered from an in-memory cache for 6 hours. Routing and grading run with `FAST_THINKING=minimal` and the answer with `SMART_THINKING=low`; set either to empty to use the model's default thinking.
+
+Optional settings: `ALLOWED_ORIGINS` (comma-separated, enables CORS for a frontend on another domain), `REQUESTS_PER_MINUTE`, `DB_POOL_SIZE`, `ANSWER_CACHE_SIZE`, `FAST_THINKING`, `SMART_THINKING`, `FAST_MODEL`, `SMART_MODEL`, `FALLBACK_MODEL`.
 
 ## Deploy
 

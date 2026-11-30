@@ -9,6 +9,9 @@ load_dotenv()
 FAST = os.getenv("FAST_MODEL", "gemini-3.5-flash-lite")
 SMART = os.getenv("SMART_MODEL", "gemini-3.8-flash")
 FALLBACKS = os.getenv("FALLBACK_MODEL", "gemini-3.5-flash,gemini-3.1-flash-lite").split(",")
+# Gemini 3 models think before answering by default, which adds seconds to every call.
+# Routing and grading need almost none; the answer needs a little. Set to "" to use the model default.
+THINKING = {"fast": os.getenv("FAST_THINKING", "minimal"), "smart": os.getenv("SMART_THINKING", "low")}
 EMBEDDER = "gemini-embedding-001"
 DIMENSIONS = 768
 
@@ -45,14 +48,25 @@ def can_fall_back(error):
     return isinstance(error, errors.ServerError) or error.code in (404, 429)
 
 
+def rejects_thinking(error, config):
+    return error.code == 400 and config is not None and config.thinking_config is not None and "think" in str(error).lower()
+
+
 def generate(model, prompt, config):
     chain = [model] + [m for m in FALLBACKS if m != model]
     for candidate in chain:
         try:
             return get_client().models.generate_content(model=candidate, contents=prompt, config=config)
         except errors.APIError as error:
+            if rejects_thinking(error, config):
+                # This model does not accept the thinking level: ask it again with its default.
+                return generate(candidate, prompt, config.model_copy(update={"thinking_config": None}))
             if candidate == chain[-1] or not can_fall_back(error):
                 raise
+
+
+def thinking(level):
+    return types.ThinkingConfig(thinking_level=level) if level else None
 
 
 def ask(prompt, schema=None, model=FAST):
@@ -60,6 +74,7 @@ def ask(prompt, schema=None, model=FAST):
         temperature=0,
         response_mime_type="application/json" if schema else None,
         response_schema=schema,
+        thinking_config=thinking(THINKING["fast" if model == FAST else "smart"]),
     )
     response = generate(model, prompt, config)
     return response.parsed if schema else response.text.strip()

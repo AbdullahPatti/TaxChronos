@@ -30,6 +30,7 @@ class FakeGraph:
 @pytest.fixture
 def client(monkeypatch):
     main.recent.clear()
+    main.answers.clear()
     monkeypatch.setattr(main, "graph", FakeGraph())
     return TestClient(main.app)
 
@@ -100,5 +101,28 @@ def test_rejects_bad_input(client, body):
 
 def test_rate_limit(client, monkeypatch):
     monkeypatch.setattr(main, "REQUESTS_PER_MINUTE", 2)
-    codes = [client.post("/ask", json={"question": "tax?"}).status_code for _ in range(3)]
+    codes = [client.post("/ask", json={"question": f"tax {n}?"}).status_code for n in range(3)]
     assert codes == [200, 200, 429]
+
+
+def test_repeated_question_is_answered_from_cache(client):
+    first = client.post("/ask", json={"question": "Tax on   freelancers?"}).json()
+    names = [name for name, _ in events(client.post("/chat", json={"question": "tax on freelancers?"}).text)]
+    assert names == ["step", "answer"]
+    assert client.post("/ask", json={"question": "TAX ON FREELANCERS?"}).json() == first
+    assert len(main.graph.calls) == 1
+
+
+def test_cache_respects_as_of(client):
+    client.post("/ask", json={"question": "tax?"})
+    client.post("/ask", json={"question": "tax?", "as_of": "2021-01-15"})
+    assert len(main.graph.calls) == 2
+
+
+def test_answers_without_citations_are_not_cached(client, monkeypatch):
+    graph = FakeGraph()
+    graph.invoke = lambda state: graph.calls.append(state) or {"response": {**ANSWER, "citations": []}}
+    monkeypatch.setattr(main, "graph", graph)
+    client.post("/ask", json={"question": "hello"})
+    client.post("/ask", json={"question": "hello"})
+    assert len(graph.calls) == 2
