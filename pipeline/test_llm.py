@@ -60,6 +60,27 @@ def test_fallback_model_is_not_called_twice():
     assert result == "ok" and calls == ["second", "third"]
 
 
+def test_model_that_rejects_thinking_is_asked_again_without_it():
+    from google.genai import types
+
+    configs = []
+
+    def generate_content(model, contents, config):
+        configs.append(config.thinking_config)
+        if config.thinking_config is not None:
+            raise error(errors.ClientError, 400).__class__(400, {"error": {"code": 400, "message": "thinking_level is not supported", "status": "x"}}, None)
+        return "ok"
+
+    real = llm.client
+    llm.client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+    try:
+        config = types.GenerateContentConfig(thinking_config=llm.thinking("low"))
+        assert llm.generate("primary", "prompt", config) == "ok"
+    finally:
+        llm.client = real
+    assert configs[0].thinking_level == types.ThinkingLevel.LOW and configs[1] is None
+
+
 if __name__ == "__main__":
     for name, check in list(globals().items()):
         if name.startswith("test_"):

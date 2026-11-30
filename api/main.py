@@ -2,7 +2,7 @@ import json
 import logging
 import os
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
@@ -19,8 +19,32 @@ REQUESTS_PER_MINUTE = int(os.getenv("REQUESTS_PER_MINUTE", "10"))
 EARLIEST = date(2001, 7, 1)
 UI = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
 
+CACHE_SIZE = int(os.getenv("ANSWER_CACHE_SIZE", "500"))
+CACHE_SECONDS = 6 * 3600
+
 log = logging.getLogger("uvicorn.error")
 recent = defaultdict(deque)
+answers = OrderedDict()
+
+
+def cache_key(body):
+    return " ".join(body.question.lower().split()), body.as_of or date.today()
+
+
+def cached(body):
+    hit = answers.get(cache_key(body))
+    if hit and time.monotonic() - hit[0] < CACHE_SECONDS:
+        answers.move_to_end(cache_key(body))
+        return hit[1]
+    return None
+
+
+def remember(body, result):
+    """Keep answers that cited the law; a repeated question is then answered without any model call."""
+    if result.get("citations"):
+        answers[cache_key(body)] = (time.monotonic(), result)
+        while len(answers) > CACHE_SIZE:
+            answers.popitem(last=False)
 
 
 @asynccontextmanager
@@ -112,26 +136,39 @@ def sources():
 @app.post("/ask")
 def ask(body: Question, request: Request):
     """Answer in one JSON response, for scripts and clients that do not read Server-Sent Events."""
+    if hit := cached(body):
+        return hit
     throttle(client_ip(request))
     try:
         state = graph.invoke({"question": body.question, "as_of": body.as_of})
     except Exception:
         log.exception("answering failed")
         raise HTTPException(502, "Something went wrong while answering. Please try again.")
-    return {**state["response"], "query": state.get("query")}
+    result = {**state["response"], "query": state.get("query")}
+    remember(body, result)
+    return result
 
 
 @app.post("/chat")
 def chat(body: Question, request: Request):
     """Stream each graph step as an SSE `step` event, then the answer as `answer` (or `error`)."""
-    throttle(client_ip(request))
+    hit = cached(body)
+    if not hit:
+        throttle(client_ip(request))
 
     def stream():
+        if hit:
+            yield event("step", {"node": "cache", "query": hit.get("query")})
+            yield event("answer", hit)
+            return
+        query = None
         try:
             for update in graph.stream({"question": body.question, "as_of": body.as_of}, stream_mode="updates"):
                 for node, state in update.items():
+                    query = (state or {}).get("query") or query
                     yield event("step", {"node": node, "query": (state or {}).get("query")})
                     if state and "response" in state:
+                        remember(body, {**state["response"], "query": query})
                         yield event("answer", state["response"])
         except Exception:
             log.exception("answering failed")
