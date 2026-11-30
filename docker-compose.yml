@@ -1,0 +1,34 @@
+# Run the API against the shared Supabase index:
+#   docker compose up --build            → http://localhost:8000
+#
+# Or against a local Postgres + pgvector (empty until you run indexing/index.py against it):
+#   DATABASE_URL=postgresql://postgres:postgres@db:5432/taxchronos docker compose --profile local up --build
+services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  db:
+    profiles: [local]
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: taxchronos
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d taxchronos"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
