@@ -2,6 +2,7 @@ import re
 from datetime import date
 from typing import Literal, TypedDict
 
+from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel
 
@@ -9,6 +10,7 @@ from pipeline import llm, prompts, store
 
 MAX_REWRITES = 1
 KEEP = 6
+GRADE_CHARS = 450  # the grader only needs enough of each passage to judge it; less text is a faster call
 
 
 class State(TypedDict, total=False):
@@ -84,7 +86,7 @@ def retrieve(state):
 
 def grade(state):
     docs = state["docs"]
-    g = llm.ask(prompts.GRADE.format(question=state["question"], query=state["query"], passages=passages(docs, 700)), Grades)
+    g = llm.ask(prompts.GRADE.format(question=state["question"], query=state["query"], passages=passages(docs, GRADE_CHARS)), Grades)
     relevant = [d for i, d in enumerate(docs, 1) if i in g.relevant]
     ambiguous = [d for i, d in enumerate(docs, 1) if i in g.ambiguous and i not in g.relevant]
     return {"docs": (relevant + ambiguous)[:KEEP], "relevant": len(relevant)}
@@ -100,10 +102,12 @@ def generate(state):
     if not docs:
         return {"response": respond(state, prompts.NOT_FOUND)}
     as_of = state.get("as_of") or date.today()
-    answer = llm.ask(
-        prompts.ANSWER.format(question=state["question"], language=state["language"], as_of=as_of, passages=passages(docs)),
-        model=llm.SMART,
-    )
+    prompt = prompts.ANSWER.format(question=state["question"], language=state["language"], as_of=as_of, passages=passages(docs))
+    write, pieces = get_stream_writer(), []
+    for piece in llm.stream(prompt):
+        pieces.append(piece)
+        write({"token": piece})
+    answer = "".join(pieces).strip()
     used = sorted({int(n) for n in re.findall(r"\[(\d+)\]", answer) if 0 < int(n) <= len(docs)})
     return {"response": respond(state, answer, [citation(n, docs[n - 1]) for n in used])}
 
