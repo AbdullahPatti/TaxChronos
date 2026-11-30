@@ -183,7 +183,10 @@ pipeline/naive_baseline.py   dense top-4 → answer (the control group)
 api/main.py             FastAPI: /chat (SSE), /ask, /sources, /health, per-IP rate limit
 frontend/index.html     chat UI
 eval/ragas_suite.py     RAGAS: naive vs crag
+tests/                  API and graph tests (offline, no keys)
 render.yaml             Render blueprint
+Dockerfile              container image; docker-compose.yml runs it locally
+.github/workflows/      CI: tests + Docker build on every push and PR
 ```
 
 ## Run it
@@ -223,7 +226,31 @@ Optional settings: `ALLOWED_ORIGINS` (comma-separated, enables CORS for a fronte
 
 ## Deploy
 
-Push to GitHub, create a Render Blueprint from `render.yaml`, and set `GOOGLE_API_KEY` and `DATABASE_URL`. Point a free uptime monitor at `/health` every few minutes: it touches the database, which stops both the Render instance and the Supabase project from going to sleep.
+### Render (live)
+
+1. Push to GitHub.
+2. In Render: **New → Blueprint**, pick this repository. Render reads `render.yaml`.
+3. When asked, set `GOOGLE_API_KEY` and `DATABASE_URL` (the Supabase **session pooler** URL, port 5432). Leave `ALLOWED_ORIGINS` empty unless a frontend on another domain calls the API.
+4. Deploy. Render waits for `/health` to return 200 before switching traffic, and redeploys on every push to the branch.
+
+Point a free uptime monitor at `/health` every few minutes: it touches the database, which stops both the Render instance and the Supabase project from going to sleep.
+
+### Docker
+
+```bash
+docker compose up --build            # API + UI on http://localhost:8000, reads .env
+```
+
+The image holds only `api/`, `pipeline/` and `frontend/`, runs as a non-root user, and listens on `$PORT`, so it also runs as-is on Fly.io, Railway or Cloud Run. `docker compose --profile local up` adds a local Postgres with pgvector and the schema loaded, for working without Supabase.
+
+### CI
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: the offline test suite (`pytest`, no keys needed), then a Docker build and a smoke test of the container.
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
 
 ## Adding a document
 
