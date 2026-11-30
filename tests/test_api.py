@@ -1,0 +1,104 @@
+from datetime import date
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api import main
+from pipeline import store
+
+ANSWER = {"answer": "Tax is 1% [1].", "citations": [{"n": 1, "section": "154A"}], "as_of": "2026-11-30", "language": "english"}
+
+
+class FakeGraph:
+    def __init__(self, fail=False):
+        self.fail, self.calls = fail, []
+
+    def stream(self, state, stream_mode):
+        self.calls.append(state)
+        yield {"route": {"query": "income tax rate"}}
+        if self.fail:
+            raise RuntimeError("model down")
+        yield {"generate": {"response": ANSWER}}
+
+    def invoke(self, state):
+        self.calls.append(state)
+        if self.fail:
+            raise RuntimeError("model down")
+        return {"response": ANSWER, "query": "income tax rate"}
+
+
+@pytest.fixture
+def client(monkeypatch):
+    main.recent.clear()
+    monkeypatch.setattr(main, "graph", FakeGraph())
+    return TestClient(main.app)
+
+
+def events(text):
+    out = []
+    for raw in text.strip().split("\n\n"):
+        name, data = raw.split("\n")
+        out.append((name.removeprefix("event: "), data.removeprefix("data: ")))
+    return out
+
+
+def test_index_serves_ui(client):
+    response = client.get("/")
+    assert response.status_code == 200 and "<html" in response.text.lower()
+
+
+def test_health_ok(client, monkeypatch):
+    monkeypatch.setattr(store, "ping", lambda: None)
+    assert client.get("/health").json() == {"ok": True, "database": "ok"}
+
+
+def test_health_reports_database_down(client, monkeypatch):
+    def down():
+        raise OSError("no route")
+
+    monkeypatch.setattr(store, "ping", down)
+    response = client.get("/health")
+    assert response.status_code == 503 and response.json()["ok"] is False
+
+
+def test_sources(client, monkeypatch):
+    rows = [{"source": "ITO_2001", "title": "Income Tax Ordinance, 2001", "chunks": 10, "current": 7, "effective_from": date(2001, 7, 1)}]
+    monkeypatch.setattr(store, "sources", lambda: rows)
+    assert client.get("/sources").json() == [{**rows[0], "superseded": 3, "effective_from": "2001-07-01"}]
+
+
+def test_chat_streams_steps_then_answer(client):
+    response = client.post("/chat", json={"question": "tax on freelancers?", "as_of": "2021-01-15"})
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    names = [name for name, _ in events(response.text)]
+    assert names == ["step", "step", "answer"]
+    assert main.graph.calls == [{"question": "tax on freelancers?", "as_of": date(2021, 1, 15)}]
+
+
+def test_chat_reports_error_event(client, monkeypatch):
+    monkeypatch.setattr(main, "graph", FakeGraph(fail=True))
+    names = [name for name, _ in events(client.post("/chat", json={"question": "hello there"}).text)]
+    assert names == ["step", "error"]
+
+
+def test_ask_returns_json(client):
+    body = client.post("/ask", json={"question": "  tax on freelancers?  "}).json()
+    assert body == {**ANSWER, "query": "income tax rate"}
+    assert main.graph.calls[0]["question"] == "tax on freelancers?"
+
+
+def test_ask_failure_is_502(client, monkeypatch):
+    monkeypatch.setattr(main, "graph", FakeGraph(fail=True))
+    assert client.post("/ask", json={"question": "tax?"}).status_code == 502
+
+
+@pytest.mark.parametrize("body", [{"question": " "}, {"question": "x" * 1001}, {"question": "tax?", "as_of": "1990-01-01"}, {"question": "tax?", "as_of": "2999-01-01"}, {}])
+def test_rejects_bad_input(client, body):
+    assert client.post("/ask", json=body).status_code == 422
+
+
+def test_rate_limit(client, monkeypatch):
+    monkeypatch.setattr(main, "REQUESTS_PER_MINUTE", 2)
+    codes = [client.post("/ask", json={"question": "tax?"}).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]

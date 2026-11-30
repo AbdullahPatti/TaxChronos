@@ -180,10 +180,13 @@ pipeline/prompts.py     every prompt in one place
 pipeline/llm.py         Gemini: embed, ask, model fallback
 pipeline/store.py       Postgres: hybrid search
 pipeline/naive_baseline.py   dense top-4 → answer (the control group)
-api/main.py             FastAPI + SSE + per-IP rate limit
+api/main.py             FastAPI: /chat (SSE), /ask, /sources, /health, per-IP rate limit
 frontend/index.html     chat UI
 eval/ragas_suite.py     RAGAS: naive vs crag
+tests/                  API and graph tests (offline, no keys)
 render.yaml             Render blueprint
+Dockerfile              container image; docker-compose.yml runs it locally
+.github/workflows/      CI: tests + Docker build on every push and PR
 ```
 
 ## Run it
@@ -201,9 +204,53 @@ python ingestion/parse.py            # PDF → data/processed/<ID>.json
 python indexing/index.py             # embed new chunks → Supabase (resumable)
 ```
 
+## API
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/` | Chat UI |
+| `POST` | `/chat` | `{"question": "...", "as_of": "2021-01-15"}` → Server-Sent Events: one `step` per graph node, then `answer` (or `error`) |
+| `POST` | `/ask` | Same body, one JSON response: `answer`, `citations`, `as_of`, `language`, `query` |
+| `GET` | `/sources` | Documents in the index with current and superseded chunk counts |
+| `GET` | `/health` | `200` when the database answers, `503` when it does not |
+| `GET` | `/docs` | Interactive OpenAPI docs |
+
+`as_of` is optional (defaults to today) and must fall between 2001-07-01 and today. Both question endpoints are limited to `REQUESTS_PER_MINUTE` per IP (default 10).
+
+```bash
+curl -s localhost:8000/ask -H 'Content-Type: application/json' \
+  -d '{"question": "freelancer ki income pe tax kitna hai?"}'
+```
+
+Optional settings: `ALLOWED_ORIGINS` (comma-separated, enables CORS for a frontend on another domain), `REQUESTS_PER_MINUTE`, `DB_POOL_SIZE`, `FAST_MODEL`, `SMART_MODEL`, `FALLBACK_MODEL`.
+
 ## Deploy
 
-Push to GitHub, create a Render Blueprint from `render.yaml`, and set `GOOGLE_API_KEY` and `DATABASE_URL`. Point a free uptime monitor at `/health` every few minutes: it touches the database, which stops both the Render instance and the Supabase project from going to sleep.
+### Render (live)
+
+1. Push to GitHub.
+2. In Render: **New → Blueprint**, pick this repository. Render reads `render.yaml`.
+3. When asked, set `GOOGLE_API_KEY` and `DATABASE_URL` (the Supabase **session pooler** URL, port 5432). Leave `ALLOWED_ORIGINS` empty unless a frontend on another domain calls the API.
+4. Deploy. Render waits for `/health` to return 200 before switching traffic, and redeploys on every push to the branch.
+
+Point a free uptime monitor at `/health` every few minutes: it touches the database, which stops both the Render instance and the Supabase project from going to sleep.
+
+### Docker
+
+```bash
+docker compose up --build            # API + UI on http://localhost:8000, reads .env
+```
+
+The image holds only `api/`, `pipeline/` and `frontend/`, runs as a non-root user, and listens on `$PORT`, so it also runs as-is on Fly.io, Railway or Cloud Run. `docker compose --profile local up` adds a local Postgres with pgvector and the schema loaded, for working without Supabase.
+
+### CI
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: the offline test suite (`pytest`, no keys needed), then a Docker build and a smoke test of the container.
+
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
 
 ## Adding a document
 
