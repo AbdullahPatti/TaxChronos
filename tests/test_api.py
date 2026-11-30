@@ -1,3 +1,4 @@
+import json
 from datetime import date
 
 import pytest
@@ -15,10 +16,12 @@ class FakeGraph:
 
     def stream(self, state, stream_mode):
         self.calls.append(state)
-        yield {"route": {"query": "income tax rate"}}
+        yield "updates", {"route": {"query": "income tax rate"}}
         if self.fail:
             raise RuntimeError("model down")
-        yield {"generate": {"response": ANSWER}}
+        yield "custom", {"token": "Tax is "}
+        yield "custom", {"token": "1% [1]."}
+        yield "updates", {"generate": {"response": ANSWER}}
 
     def invoke(self, state):
         self.calls.append(state)
@@ -30,6 +33,7 @@ class FakeGraph:
 @pytest.fixture
 def client(monkeypatch):
     main.recent.clear()
+    main.answers.clear()
     monkeypatch.setattr(main, "graph", FakeGraph())
     return TestClient(main.app)
 
@@ -72,7 +76,9 @@ def test_chat_streams_steps_then_answer(client):
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     names = [name for name, _ in events(response.text)]
-    assert names == ["step", "step", "answer"]
+    assert names == ["step", "token", "token", "step", "answer"]
+    tokens = [json.loads(data)["text"] for name, data in events(response.text) if name == "token"]
+    assert "".join(tokens) == "Tax is 1% [1]."
     assert main.graph.calls == [{"question": "tax on freelancers?", "as_of": date(2021, 1, 15)}]
 
 
@@ -100,5 +106,28 @@ def test_rejects_bad_input(client, body):
 
 def test_rate_limit(client, monkeypatch):
     monkeypatch.setattr(main, "REQUESTS_PER_MINUTE", 2)
-    codes = [client.post("/ask", json={"question": "tax?"}).status_code for _ in range(3)]
+    codes = [client.post("/ask", json={"question": f"tax {n}?"}).status_code for n in range(3)]
     assert codes == [200, 200, 429]
+
+
+def test_repeated_question_is_answered_from_cache(client):
+    first = client.post("/ask", json={"question": "Tax on   freelancers?"}).json()
+    names = [name for name, _ in events(client.post("/chat", json={"question": "tax on freelancers?"}).text)]
+    assert names == ["step", "answer"]
+    assert client.post("/ask", json={"question": "TAX ON FREELANCERS?"}).json() == first
+    assert len(main.graph.calls) == 1
+
+
+def test_cache_respects_as_of(client):
+    client.post("/ask", json={"question": "tax?"})
+    client.post("/ask", json={"question": "tax?", "as_of": "2021-01-15"})
+    assert len(main.graph.calls) == 2
+
+
+def test_answers_without_citations_are_not_cached(client, monkeypatch):
+    graph = FakeGraph()
+    graph.invoke = lambda state: graph.calls.append(state) or {"response": {**ANSWER, "citations": []}}
+    monkeypatch.setattr(main, "graph", graph)
+    client.post("/ask", json={"question": "hello"})
+    client.post("/ask", json={"question": "hello"})
+    assert len(graph.calls) == 2
