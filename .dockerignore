@@ -1,0 +1,13 @@
+.git
+.github
+.env
+venv/
+__pycache__/
+*.pyc
+cache/
+data/
+eval/
+images/
+notebooks/
+Context/
+tests/
