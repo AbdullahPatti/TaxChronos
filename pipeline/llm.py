@@ -15,11 +15,21 @@ DIMENSIONS = 768
 QUICK = types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=3, initial_delay=1, max_delay=8))
 PATIENT = types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=8, initial_delay=5, max_delay=90))
 
-client = genai.Client(http_options=QUICK)
+client = None
+
+
+def get_client():
+    """Create the Gemini client on first use, so the server starts even before a key is configured."""
+    global client
+    if client is None:
+        if not (os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")):
+            raise RuntimeError("GOOGLE_API_KEY is not set. Add it to .env (see .env.example).")
+        client = genai.Client(http_options=QUICK)
+    return client
 
 
 def embed(texts, task="RETRIEVAL_QUERY"):
-    response = client.models.embed_content(
+    response = get_client().models.embed_content(
         model=EMBEDDER,
         contents=texts,
         config=types.EmbedContentConfig(
@@ -39,7 +49,7 @@ def generate(model, prompt, config):
     chain = [model] + [m for m in FALLBACKS if m != model]
     for candidate in chain:
         try:
-            return client.models.generate_content(model=candidate, contents=prompt, config=config)
+            return get_client().models.generate_content(model=candidate, contents=prompt, config=config)
         except errors.APIError as error:
             if candidate == chain[-1] or not can_fall_back(error):
                 raise

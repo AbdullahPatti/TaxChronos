@@ -19,12 +19,15 @@ REQUESTS_PER_MINUTE = int(os.getenv("REQUESTS_PER_MINUTE", "10"))
 EARLIEST = date(2001, 7, 1)
 UI = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
 
-log = logging.getLogger("taxchronos")
+log = logging.getLogger("uvicorn.error")
 recent = defaultdict(deque)
 
 
 @asynccontextmanager
 async def lifespan(app):
+    for name in ("GOOGLE_API_KEY", "DATABASE_URL"):
+        if not os.getenv(name):
+            log.warning("%s is not set in .env; questions will fail until it is.", name)
     yield
     if not store.pool.closed:
         store.pool.close()
