@@ -183,10 +183,7 @@ pipeline/naive_baseline.py   dense top-4 → answer (the control group)
 api/main.py             FastAPI: /chat (SSE), /ask, /sources, /health, per-IP rate limit
 frontend/index.html     chat UI
 eval/ragas_suite.py     RAGAS: naive vs crag
-tests/                  API and graph tests (offline, no keys)
 render.yaml             Render blueprint
-Dockerfile              container image; docker-compose.yml runs it locally
-.github/workflows/      CI: tests + Docker build on every push and PR
 ```
 
 ## Run it
@@ -194,7 +191,7 @@ Dockerfile              container image; docker-compose.yml runs it locally
 ```bash
 pip install -r requirements.txt
 cp .env.example .env                 # GOOGLE_API_KEY and DATABASE_URL
-uvicorn api.main:app --reload        # http://localhost:8000
+python run.py                        # starts the server and opens http://localhost:8000 in your browser
 ```
 
 That is all a teammate needs: the index is already in Supabase. Only when documents change:
@@ -222,35 +219,13 @@ curl -s localhost:8000/ask -H 'Content-Type: application/json' \
   -d '{"question": "freelancer ki income pe tax kitna hai?"}'
 ```
 
-Optional settings: `ALLOWED_ORIGINS` (comma-separated, enables CORS for a frontend on another domain), `REQUESTS_PER_MINUTE`, `DB_POOL_SIZE`, `FAST_MODEL`, `SMART_MODEL`, `FALLBACK_MODEL`.
+Repeated questions (same wording, same date) are answered from an in-memory cache for 6 hours. Routing and grading run with `FAST_THINKING=minimal` and the answer with `SMART_THINKING=low`; set either to empty to use the model's default thinking.
+
+Optional settings: `ALLOWED_ORIGINS` (comma-separated, enables CORS for a frontend on another domain), `REQUESTS_PER_MINUTE`, `DB_POOL_SIZE`, `ANSWER_CACHE_SIZE`, `FAST_THINKING`, `SMART_THINKING`, `FAST_MODEL`, `SMART_MODEL`, `FALLBACK_MODEL`.
 
 ## Deploy
 
-### Render (live)
-
-1. Push to GitHub.
-2. In Render: **New → Blueprint**, pick this repository. Render reads `render.yaml`.
-3. When asked, set `GOOGLE_API_KEY` and `DATABASE_URL` (the Supabase **session pooler** URL, port 5432). Leave `ALLOWED_ORIGINS` empty unless a frontend on another domain calls the API.
-4. Deploy. Render waits for `/health` to return 200 before switching traffic, and redeploys on every push to the branch.
-
-Point a free uptime monitor at `/health` every few minutes: it touches the database, which stops both the Render instance and the Supabase project from going to sleep.
-
-### Docker
-
-```bash
-docker compose up --build            # API + UI on http://localhost:8000, reads .env
-```
-
-The image holds only `api/`, `pipeline/` and `frontend/`, runs as a non-root user, and listens on `$PORT`, so it also runs as-is on Fly.io, Railway or Cloud Run. `docker compose --profile local up` adds a local Postgres with pgvector and the schema loaded, for working without Supabase.
-
-### CI
-
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request: the offline test suite (`pytest`, no keys needed), then a Docker build and a smoke test of the container.
-
-```bash
-pip install -r requirements-dev.txt
-pytest -q
-```
+Push to GitHub, create a Render Blueprint from `render.yaml`, and set `GOOGLE_API_KEY` and `DATABASE_URL`. Point a free uptime monitor at `/health` every few minutes: it touches the database, which stops both the Render instance and the Supabase project from going to sleep.
 
 ## Adding a document
 
