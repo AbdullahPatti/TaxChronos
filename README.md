@@ -180,7 +180,7 @@ pipeline/prompts.py     every prompt in one place
 pipeline/llm.py         Gemini: embed, ask, model fallback
 pipeline/store.py       Postgres: hybrid search
 pipeline/naive_baseline.py   dense top-4 → answer (the control group)
-api/main.py             FastAPI + SSE + per-IP rate limit
+api/main.py             FastAPI: /chat (SSE), /ask, /sources, /health, per-IP rate limit
 frontend/index.html     chat UI
 eval/ragas_suite.py     RAGAS: naive vs crag
 render.yaml             Render blueprint
@@ -200,6 +200,26 @@ That is all a teammate needs: the index is already in Supabase. Only when docume
 python ingestion/parse.py            # PDF → data/processed/<ID>.json
 python indexing/index.py             # embed new chunks → Supabase (resumable)
 ```
+
+## API
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/` | Chat UI |
+| `POST` | `/chat` | `{"question": "...", "as_of": "2021-01-15"}` → Server-Sent Events: one `step` per graph node, then `answer` (or `error`) |
+| `POST` | `/ask` | Same body, one JSON response: `answer`, `citations`, `as_of`, `language`, `query` |
+| `GET` | `/sources` | Documents in the index with current and superseded chunk counts |
+| `GET` | `/health` | `200` when the database answers, `503` when it does not |
+| `GET` | `/docs` | Interactive OpenAPI docs |
+
+`as_of` is optional (defaults to today) and must fall between 2001-07-01 and today. Both question endpoints are limited to `REQUESTS_PER_MINUTE` per IP (default 10).
+
+```bash
+curl -s localhost:8000/ask -H 'Content-Type: application/json' \
+  -d '{"question": "freelancer ki income pe tax kitna hai?"}'
+```
+
+Optional settings: `ALLOWED_ORIGINS` (comma-separated, enables CORS for a frontend on another domain), `REQUESTS_PER_MINUTE`, `DB_POOL_SIZE`, `FAST_MODEL`, `SMART_MODEL`, `FALLBACK_MODEL`.
 
 ## Deploy
 
