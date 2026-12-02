@@ -1,0 +1,450 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400&display=block">
+<style>
+@font-face { font-family: "Gazpacho"; src: url("../frontend/fonts/gazpacho-regular.otf"); font-weight: 400; }
+@font-face { font-family: "Gazpacho"; src: url("../frontend/fonts/gazpacho-medium.otf"); font-weight: 500; }
+@font-face { font-family: "Gazpacho"; src: url("../frontend/fonts/gazpacho-italic.otf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "SF Pro"; src: url("https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYREGULAR.woff"); font-weight: 400; }
+@font-face { font-family: "SF Pro"; src: url("https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYMEDIUM.woff"); font-weight: 500; }
+@font-face { font-family: "SF Pro"; src: url("https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYBOLD.woff"); font-weight: 600 700; }
+
+:root { --ivory:#FFFFF0; --paper:#FFFFFA; --powder:#B0E0E6; --tint:#E3F3F5; --neon:#39FF14; --ink:#0F1B24; --ink2:#4A5963; --ink3:#7A878E; --line:#DCE5E3;
+  --serif:"Gazpacho",Georgia,serif; --sans:"SF Pro",-apple-system,"Segoe UI",sans-serif; --mono:ui-monospace,Consolas,monospace; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ivory); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+.stage { position: absolute; inset: 0; overflow: hidden; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+.abs { position: absolute; }
+.serif { font-family: var(--serif); letter-spacing: -.02em; line-height: 1.02; }
+em { font-style: italic; }
+.dot { display: inline-block; border-radius: 50%; background: var(--neon); box-shadow: 0 0 0 3px var(--ink); }
+.card { background: var(--paper); border: 2px solid var(--ink); border-radius: 28px; box-shadow: 12px 12px 0 var(--ink); }
+.pill { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 9px; border-radius: 999px; background: var(--ink); color: var(--ivory); font: 600 18px/1 var(--sans); vertical-align: .08em; margin: 0 3px; }
+.urdu { font-family: "Noto Nastaliq Urdu", serif; direction: rtl; }
+code { font-family: var(--mono); }
+
+/* captions */
+.cap { position: absolute; left: 120px; right: 120px; bottom: 56px; display: flex; justify-content: center; pointer-events: none; }
+.cap span { background: var(--ink); color: var(--ivory); font: 500 34px/1.32 var(--sans); padding: 16px 30px; border-radius: 20px; text-align: center; max-width: 1400px; }
+
+/* brand corner */
+.corner { position: absolute; left: 120px; top: 60px; display: flex; align-items: center; gap: 14px; font: 500 30px/1 var(--serif); }
+.corner .dot { width: 14px; height: 14px; box-shadow: 0 0 0 2px var(--ink); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- HOOK -->
+  <section class="scene" id="hook">
+    <div class="abs serif" id="hk-year" style="right:120px;top:120px;font-size:240px;color:transparent;-webkit-text-stroke:2px var(--ink);">2021</div>
+    <div class="abs" id="hk-fa" style="right:126px;top:100px;font:600 20px var(--sans);letter-spacing:.14em;">FINANCE ACT</div>
+    <h1 class="abs serif" id="hk-title" style="left:120px;top:400px;font-size:136px;font-weight:400;width:1500px;">
+      <span class="w">Pakistani</span> <span class="w">tax</span> <span class="w">law</span> <span class="w">changes</span><br><em class="w">every single year.</em>
+    </h1>
+    <div class="abs" id="hk-pages" style="left:0;top:0;width:1920px;height:1080px;"></div>
+    <div class="abs serif" id="hk-count" style="left:120px;top:300px;font-size:240px;">0</div>
+    <div class="abs" id="hk-count-l" style="left:128px;top:560px;font:500 34px var(--sans);color:var(--ink2);">pages of statute, in 12 documents</div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="scene" id="problem">
+    <div class="corner"><span class="dot"></span>TaxChronos</div>
+    <!-- panel 1: footnotes -->
+    <div class="abs" id="pb1" style="left:0;top:0;width:1920px;height:1080px;">
+      <div class="abs card" style="left:470px;top:160px;width:980px;height:600px;padding:56px 64px;">
+        <div style="font:600 18px var(--sans);letter-spacing:.12em;color:var(--ink3);">SECTION 154A</div>
+        <div style="margin-top:26px;display:grid;gap:18px;">
+          <div class="ln" style="height:16px;width:96%;background:var(--line);border-radius:8px"></div>
+          <div class="ln" style="height:16px;width:88%;background:var(--line);border-radius:8px"></div>
+          <div class="ln" style="height:16px;width:92%;background:var(--line);border-radius:8px"></div>
+          <div class="ln" style="height:16px;width:60%;background:var(--line);border-radius:8px"></div>
+        </div>
+        <div id="pb1-rule" style="margin-top:70px;height:2px;background:var(--ink);width:40%;"></div>
+        <div id="pb1-note" style="margin-top:22px;font:500 27px/1.45 var(--sans);">
+          <span style="font-weight:700">¹</span> <span id="pb1-hl" style="background:linear-gradient(var(--neon),var(--neon)) no-repeat 0 0/0% 100%;padding:2px 4px;">Section 154A inserted by the Finance Act, 2021.</span><br>
+          <span style="color:var(--ink2)">² Clause substituted by the Finance Act, 2022.</span>
+        </div>
+      </div>
+    </div>
+    <!-- panel 2: languages -->
+    <div class="abs" id="pb2" style="left:0;top:0;width:1920px;height:1080px;">
+      <div class="abs" id="pb2-a" style="left:280px;top:170px;background:var(--powder);padding:26px 34px;border-radius:30px 30px 30px 8px;font:500 38px var(--sans);">freelancer ki income pe tax kitna hai?</div>
+      <div class="abs urdu" id="pb2-b" style="right:280px;top:320px;background:var(--powder);padding:6px 34px 22px;border-radius:30px 30px 8px 30px;font-size:40px;line-height:2.1;">آئی ٹی ایکسپورٹ پر ٹیکس کی شرح کیا ہے؟</div>
+      <div class="abs card" id="pb2-c" style="left:560px;top:560px;width:800px;padding:34px 40px;">
+        <div style="font:600 18px var(--sans);letter-spacing:.12em;color:var(--ink3);">THE LAW</div>
+        <div style="margin-top:14px;font:400 26px/1.5 var(--serif);">"Every authorized dealer in foreign exchange shall, at the time of realization of foreign exchange proceeds…"</div>
+      </div>
+    </div>
+    <!-- panel 3: chatbot from memory -->
+    <div class="abs" id="pb3" style="left:0;top:0;width:1920px;height:1080px;">
+      <div class="abs card" style="left:520px;top:220px;width:880px;padding:48px 56px;">
+        <div style="display:flex;align-items:center;gap:14px;font:600 20px var(--sans);color:var(--ink3);letter-spacing:.1em;"><span style="width:16px;height:16px;border-radius:50%;background:var(--ink3);display:inline-block"></span>GENERAL CHATBOT</div>
+        <div style="margin-top:22px;font:500 40px/1.35 var(--sans);">"The rate is probably around 1%, but I'm not sure which year that applies to."</div>
+        <div style="margin-top:26px;font:500 24px var(--sans);color:var(--ink2)">Source: <span style="color:var(--ink3)">none</span></div>
+      </div>
+      <div class="abs" id="pb3-stamp" style="left:1060px;top:600px;border:5px solid var(--ink);padding:10px 28px;border-radius:14px;font:700 46px var(--sans);letter-spacing:.06em;transform:rotate(-8deg);background:var(--neon);">NO CITATION</div>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="scene" id="intro">
+    <div class="abs" id="in-wipe" style="left:0;top:0;width:1920px;height:1080px;background:var(--powder);"></div>
+    <div class="abs" id="in-mark" style="left:0;top:360px;width:1920px;display:flex;justify-content:center;align-items:center;gap:34px;">
+      <span class="dot" id="in-dot" style="width:62px;height:62px;box-shadow:0 0 0 6px var(--ink)"></span>
+      <span class="serif" style="font-size:190px;font-weight:500;">TaxChronos</span>
+    </div>
+    <div class="abs" id="in-tag" style="left:0;top:640px;width:1920px;text-align:center;font:400 58px var(--serif);"><em>Pakistani tax law, answered from the statute.</em></div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="scene" id="demo">
+    <div class="corner"><span class="dot"></span>TaxChronos</div>
+    <div class="abs card" id="dm-win" style="left:150px;top:130px;width:1040px;height:710px;overflow:hidden;padding:0;">
+      <div style="height:64px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 28px;">
+        <span class="dot" style="width:12px;height:12px;box-shadow:0 0 0 2px var(--ink)"></span><span style="font:500 24px var(--serif)">TaxChronos</span>
+        <span style="margin-left:auto;font:500 17px var(--sans);color:var(--ink3)">Ask a question</span>
+      </div>
+      <div style="padding:30px 40px;position:relative;">
+        <div id="dm-q" style="margin-left:auto;width:fit-content;background:var(--powder);padding:16px 24px;border-radius:24px 24px 6px 24px;font:500 28px var(--sans);min-height:66px;"><span id="dm-qt"></span><span id="dm-caret" style="display:inline-block;width:3px;height:30px;background:var(--ink);vertical-align:-5px;margin-left:2px"></span></div>
+        <div id="dm-steps" style="margin-top:34px;display:grid;gap:14px;"></div>
+        <div id="dm-query" style="margin-top:20px;font:400 19px var(--sans);color:var(--ink3);">Searched for <code style="color:var(--ink2);font-size:18px">income tax rate for freelancers IT services export proceeds section 154A</code></div>
+        <div id="dm-ans" style="margin-top:18px;font:400 30px/1.6 var(--sans);"></div>
+        <div id="dm-src" style="margin-top:26px;border-top:2px solid var(--line);padding-top:16px;display:grid;gap:12px;">
+          <div class="src" style="display:flex;align-items:center;gap:16px;font:500 22px var(--sans)"><span class="pill">1</span>Section 154A: Export of Services<span style="margin-left:auto;font:400 18px var(--sans);color:var(--ink2)">Income Tax Ordinance · p. 356</span></div>
+          <div class="src" style="display:flex;align-items:center;gap:16px;font:500 22px var(--sans)"><span class="pill">2</span>First Schedule, Part III, Division IVA<span style="margin-left:auto;font:400 18px var(--sans);color:var(--ink2)">Income Tax Ordinance · p. 566</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="abs" id="dm-drawer" style="left:1250px;top:130px;width:540px;height:710px;background:var(--ivory);border:2px solid var(--ink);border-radius:28px;padding:34px 36px;box-shadow:-14px 14px 0 var(--ink);">
+      <span class="pill" style="height:38px;min-width:38px">1</span>
+      <div class="serif" style="margin-top:22px;font-size:46px;line-height:1.08;">Section 154A: Export of Services</div>
+      <div style="margin-top:12px;font:400 19px var(--sans);color:var(--ink2)">Income Tax Ordinance, 2001 · page 356</div>
+      <div style="margin-top:24px;background:var(--paper);border-left:5px solid var(--neon);border-radius:6px 16px 16px 6px;padding:20px 22px;font:400 20px/1.6 var(--sans);">(1) Every authorized dealer in foreign exchange shall, at the time of realization of foreign exchange proceeds on account of the following, deduct tax from the proceeds at the rates specified in Division IVA of Part III of the First Schedule…</div>
+      <div style="margin-top:24px;font:600 15px var(--sans);letter-spacing:.12em;color:var(--ink3)">AMENDMENT NOTES</div>
+      <div style="margin-top:10px;font:400 18px/1.5 var(--sans);color:var(--ink2);border-bottom:2px solid var(--line);padding-bottom:10px">Section 154A inserted by the Finance Act, 2021.</div>
+      <div style="margin-top:10px;font:400 18px/1.5 var(--sans);color:var(--ink2)">Clause (da) inserted by the Finance Act, 2022.</div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="scene" id="how">
+    <div class="corner"><span class="dot"></span>TaxChronos</div>
+    <div class="abs serif" id="hw-title" style="left:120px;top:150px;font-size:84px;">Corrective RAG</div>
+    <div class="abs" id="hw-sub" style="left:126px;top:252px;font:500 26px var(--sans);color:var(--ink2)">orchestrated with LangGraph</div>
+    <svg class="abs" id="hw-svg" style="left:312px;top:-96px" width="1296" height="1296" viewBox="0 0 1080 1080">
+      <defs><marker id="ar" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#0F1B24"/></marker></defs>
+      <g font-family="SF Pro, -apple-system, Segoe UI, sans-serif">
+        <path class="edge" id="e1" d="M260 420 H310" stroke="#0F1B24" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+        <path class="edge" id="e2" d="M520 420 H570" stroke="#0F1B24" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+        <path class="edge" id="e3" d="M760 420 H810" stroke="#0F1B24" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+        <path class="edge" id="loop" d="M665 460 V560 H415 V466" stroke="#0F1B24" stroke-width="3" fill="none" marker-end="url(#ar)" stroke-dasharray="1"/>
+
+        <g class="node" id="n1"><rect x="60" y="380" width="200" height="80" rx="20" fill="#FFFFFA" stroke="#0F1B24" stroke-width="3"/><text x="160" y="428" text-anchor="middle" font-size="28" font-weight="600" fill="#0F1B24">Route</text></g>
+        <g class="node" id="n2"><rect x="314" y="380" width="206" height="80" rx="20" fill="#FFFFFA" stroke="#0F1B24" stroke-width="3"/><text x="417" y="428" text-anchor="middle" font-size="28" font-weight="600" fill="#0F1B24">Retrieve</text></g>
+        <g class="node" id="n3"><rect x="574" y="380" width="186" height="80" rx="20" fill="#FFFFFA" stroke="#0F1B24" stroke-width="3"/><text x="667" y="428" text-anchor="middle" font-size="28" font-weight="600" fill="#0F1B24">Grade</text></g>
+        <g class="node" id="n4"><rect id="n4r" x="814" y="380" width="206" height="80" rx="20" fill="#FFFFFA" stroke="#0F1B24" stroke-width="3"/><text x="917" y="428" text-anchor="middle" font-size="28" font-weight="600" fill="#0F1B24">Generate</text></g>
+        <g class="node" id="n5"><rect x="455" y="530" width="170" height="60" rx="18" fill="#E3F3F5" stroke="#0F1B24" stroke-width="3"/><text x="540" y="568" text-anchor="middle" font-size="24" font-weight="600" fill="#0F1B24">Rewrite</text></g>
+        <circle id="pulse" r="11" fill="#39FF14" stroke="#0F1B24" stroke-width="3" cx="-50" cy="-50"/>
+
+        <!-- hybrid search detail -->
+        <g id="hy">
+          <rect x="60" y="660" width="300" height="74" rx="18" fill="#B0E0E6" stroke="#0F1B24" stroke-width="2.5"/>
+          <text x="210" y="694" text-anchor="middle" font-size="24" font-weight="600" fill="#0F1B24">Vectors</text>
+          <text x="210" y="720" text-anchor="middle" font-size="17" fill="#4A5963">pgvector · meaning</text>
+          <rect x="60" y="760" width="300" height="74" rx="18" fill="#B0E0E6" stroke="#0F1B24" stroke-width="2.5"/>
+          <text x="210" y="794" text-anchor="middle" font-size="24" font-weight="600" fill="#0F1B24">Keywords</text>
+          <text x="210" y="820" text-anchor="middle" font-size="17" fill="#4A5963">full-text · "154A", "0.25%"</text>
+          <path id="hy1" d="M360 697 C430 697 430 747 470 747" stroke="#0F1B24" stroke-width="3" fill="none"/>
+          <path id="hy2" d="M360 797 C430 797 430 747 470 747" stroke="#0F1B24" stroke-width="3" fill="none"/>
+          <rect x="474" y="712" width="170" height="70" rx="18" fill="#39FF14" stroke="#0F1B24" stroke-width="2.5"/>
+          <text x="559" y="756" text-anchor="middle" font-size="26" font-weight="700" fill="#0F1B24">RRF fusion</text>
+          <path id="hy3" d="M644 747 H690" stroke="#0F1B24" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+          <text x="700" y="740" font-size="26" font-weight="600" fill="#0F1B24">12 passages</text>
+          <text x="700" y="770" font-size="18" fill="#4A5963">inside Postgres</text>
+        </g>
+        <!-- grade detail -->
+        <g id="gr">
+          <g id="chips"></g>
+        </g>
+      </g>
+    </svg>
+  </section>
+
+  <!-- TIME -->
+  <section class="scene" id="time">
+    <div class="corner"><span class="dot"></span>TaxChronos</div>
+    <div class="abs serif" style="left:120px;top:150px;font-size:84px;">Time-aware</div>
+    <div class="abs" style="left:126px;top:252px;font:500 26px var(--sans);color:var(--ink2)">every passage carries the dates it was in force</div>
+    <div class="abs" style="left:220px;top:440px;width:1480px;height:4px;background:var(--ink);"></div>
+    <div class="abs" id="tm-ticks" style="left:220px;top:420px;width:1480px;height:80px;"></div>
+    <div class="abs" id="tm-handle" style="top:416px;left:220px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--neon);border:4px solid var(--ink);"></div>
+    <div class="abs card" id="tm-card" style="left:510px;top:560px;width:900px;height:250px;padding:36px 44px;">
+      <div style="font:600 18px var(--sans);letter-spacing:.12em;color:var(--ink3)">DIVISION IVA · EXPORT OF SERVICES</div>
+      <div id="tm-old" class="abs" style="left:44px;top:84px;right:44px;">
+        <div style="font:400 44px var(--serif)">A flat 1% of proceeds</div>
+        <div style="margin-top:12px;font:500 22px var(--sans);color:var(--ink2)">superseded text · in force until July 2022</div>
+      </div>
+      <div id="tm-new" class="abs" style="left:44px;top:84px;right:44px;">
+        <div style="font:400 44px var(--serif)">0.25% for PSEB-registered exporters</div>
+        <div style="margin-top:12px;font:500 22px var(--sans);color:var(--ink2)">current text · 1% in other cases</div>
+      </div>
+    </div>
+    <div class="abs" id="tm-count" style="right:120px;top:130px;text-align:right;">
+      <div class="serif" id="tm-n" style="font-size:96px;">0</div>
+      <div style="font:500 22px var(--sans);color:var(--ink2)">superseded passages</div>
+    </div>
+  </section>
+
+  <!-- NUMBERS -->
+  <section class="scene" id="numbers">
+    <div class="corner"><span class="dot"></span>TaxChronos</div>
+    <div class="abs" style="left:120px;top:250px;right:120px;display:grid;grid-template-columns:repeat(3,1fr);gap:60px;">
+      <div class="stat" style="display:flex;flex-direction:column;gap:18px;border-top:2px solid var(--ink);padding-top:28px;"><span class="serif sv" data-to="12" style="font-size:170px;">0</span><span style="font:500 34px var(--sans)">official documents<br><span style="color:var(--ink2);font-size:24px">FBR · PRA Punjab · State Bank</span></span></div>
+      <div class="stat" style="display:flex;flex-direction:column;gap:18px;border-top:2px solid var(--ink);padding-top:28px;"><span class="serif sv" data-to="3540" style="font-size:170px;">0</span><span style="font:500 34px var(--sans)">passages indexed<br><span style="color:var(--ink2);font-size:24px">from 2,773 pages of law</span></span></div>
+      <div class="stat" style="display:flex;flex-direction:column;gap:18px;border-top:2px solid var(--ink);padding-top:28px;"><span class="serif sv" data-to="0.965" style="font-size:170px;"><span style="background:var(--neon);padding:0 14px;border-radius:14px">0</span></span><span style="font:500 34px var(--sans)">RAGAS faithfulness<br><span style="color:var(--ink2);font-size:24px">claims backed by the retrieved law</span></span></div>
+    </div>
+  </section>
+
+  <!-- OUTRO -->
+  <section class="scene" id="outro">
+    <div class="abs" style="left:0;top:300px;width:1920px;display:flex;justify-content:center;align-items:center;gap:36px;">
+      <span class="dot" style="width:54px;height:54px;box-shadow:0 0 0 5px var(--ink)"></span>
+      <span class="serif" style="font-size:170px;font-weight:500;">TaxChronos</span>
+    </div>
+    <div class="abs" id="ou-tag" style="left:0;top:540px;width:1920px;text-align:center;font:400 54px var(--serif);"><em>Pakistani tax law, answered from the statute.</em></div>
+    <div class="abs" id="ou-stack" style="left:0;top:680px;width:1920px;display:flex;justify-content:center;gap:12px;font:500 22px var(--sans);">
+      <span class="tag">Gemini</span><span class="tag">LangGraph</span><span class="tag">Supabase pgvector</span><span class="tag">FastAPI</span>
+    </div>
+    <div class="abs" id="ou-team" style="left:0;top:860px;width:1920px;text-align:center;font:500 24px var(--sans);color:var(--ink2);">Muhammad Abdullah Haroon · Khadija Fatima · Hussain Farhan</div>
+  </section>
+
+  <div class="cap" id="cap"><span id="capt"></span></div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = (x) => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+// eased 0..1 progress of a window [a, a+len]
+const p = (t, a, len = .6, f = easeOut) => f(clamp((t - a) / len));
+const set = (el, o = 1, x = 0, y = 0, s = 1, r = 0) => { el.style.opacity = o; el.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`; };
+const rise = (el, t, a, dist = 40, len = .7) => { const k = p(t, a, len); set(el, k, 0, (1 - k) * dist); };
+
+let TL = null; // {scenes:[{id,start,end,lines:[{start,end,show}]}], total}
+
+/* ---------- build dynamic bits ---------- */
+// hook: pages
+const pages = $('#hk-pages');
+for (let i = 0; i < 9; i++) {
+  const d = document.createElement('div');
+  d.className = 'abs pg';
+  d.style.cssText = `left:${1160 + (i % 3) * 50}px;top:${250 + i * 8}px;width:360px;height:460px;background:#FFFFFA;border:2px solid #0F1B24;border-radius:12px;padding:34px;`;
+  d.innerHTML = '<div style="height:12px;width:50%;background:#0F1B24;border-radius:6px;margin-bottom:22px"></div>' + Array.from({ length: 9 }, (_, k) => `<div style="height:9px;width:${70 + ((k * 37 + i * 13) % 28)}%;background:#DCE5E3;border-radius:5px;margin-bottom:16px"></div>`).join('');
+  pages.appendChild(d);
+}
+// demo: steps
+const STEPS = ['Reading your question', 'Searching the law', 'Checking what came back', 'Writing the answer'];
+STEPS.forEach((s) => {
+  const r = document.createElement('div');
+  r.className = 'st';
+  r.style.cssText = 'display:flex;align-items:center;gap:16px;font:500 23px var(--sans);color:#4A5963';
+  r.innerHTML = '<span class="sd" style="width:22px;height:22px;border-radius:50%;border:3px solid #0F1B24;display:inline-grid;place-items:center;font:700 13px var(--sans)"></span><span>' + s + '</span>';
+  $('#dm-steps').appendChild(r);
+});
+// demo: answer words (real pipeline answer, trimmed)
+const ANSWER = 'Agar freelancer PSEB ke saath registered ho aur IT services export kar raha ho, toh proceeds par tax rate **0.25%** hai [2]. Kisi bhi doosray case mein rate **1%** of proceeds hai [1][2].';
+const ansEl = $('#dm-ans');
+ANSWER.split(' ').forEach((w) => {
+  const span = document.createElement('span');
+  span.className = 'aw';
+  span.innerHTML = w.replace(/\*\*(.+?)\*\*/g, '<b style="font-weight:600">$1</b>').replace(/\[(\d)\]/g, '<span class="pill">$1</span>') + ' ';
+  ansEl.appendChild(span);
+});
+// how: grade chips
+const chips = $('#chips');
+for (let i = 0; i < 6; i++) {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'chip');
+  const keep = [0, 2, 3].includes(i);
+  g.dataset.keep = keep ? 1 : 0;
+  g.innerHTML = `<rect x="${600 + (i % 3) * 140}" y="${640 + Math.floor(i / 3) * 70}" width="120" height="50" rx="12" fill="${keep ? '#39FF14' : '#FFFFFA'}" stroke="#0F1B24" stroke-width="2.5"/><text x="${660 + (i % 3) * 140}" y="${672 + Math.floor(i / 3) * 70}" text-anchor="middle" font-size="18" font-weight="600" fill="#0F1B24">${keep ? 'relevant' : 'dropped'}</text>`;
+  chips.appendChild(g);
+}
+// time: ticks
+const YEARS = [2002, 2006, 2010, 2014, 2018, 2022, 2026];
+YEARS.forEach((y) => {
+  const d = document.createElement('div');
+  d.className = 'abs';
+  d.style.cssText = `left:${(y - 2002) / 24 * 1480}px;top:0;transform:translateX(-50%);text-align:center;font:500 20px var(--sans);color:#4A5963`;
+  d.innerHTML = `<div style="width:3px;height:24px;background:#0F1B24;margin:8px auto 12px"></div>${y}`;
+  $('#tm-ticks').appendChild(d);
+});
+const edgeLen = {};
+document.querySelectorAll('#hw-svg path[id]').forEach((el) => { edgeLen[el.id] = el.getTotalLength(); el.style.strokeDasharray = edgeLen[el.id]; });
+const draw = (id, k) => { const el = document.getElementById(id); el.style.strokeDashoffset = edgeLen[id] * (1 - k); el.style.opacity = k > .02 ? 1 : 0; };
+
+/* ---------- scenes ---------- */
+const S = {
+  hook(t, sc) {
+    const l2 = sc.lines[1].start - sc.start;
+    // year ticker
+    const yk = clamp(t / 2.4);
+    $('#hk-year').textContent = 2019 + Math.round(easeOut(yk) * 7);
+    rise($('#hk-year'), t, 0, 30); rise($('#hk-fa'), t, .1, 20);
+    document.querySelectorAll('#hk-title .w').forEach((w, i) => { const k = p(t, .2 + i * .12, .7); set(w, k, 0, (1 - k) * 60); w.style.display = 'inline-block'; });
+    // line 2: title shifts down/fades, pages fly in, counter
+    const out = p(t, l2 - .2, .6, easeInOut);
+    $('#hk-title').style.opacity = 1 - out;
+    $('#hk-title').style.transform = `translateY(${out * 120}px) scale(${1 - out * .15})`;
+    $('#hk-year').style.opacity = (+$('#hk-year').style.opacity) * (1 - out);
+    $('#hk-fa').style.opacity = (+$('#hk-fa').style.opacity) * (1 - out);
+    document.querySelectorAll('.pg').forEach((pg, i) => {
+      const k = p(t, l2 + i * .12, .8, back);
+      set(pg, clamp(k * 2), (1 - k) * 300, (1 - k) * 500, 1, -14 + i * 3.2);
+    });
+    const c = p(t, l2, 2.2, easeOut);
+    $('#hk-count').textContent = Math.round(c * 2773).toLocaleString('en-US');
+    rise($('#hk-count'), t, l2, 30); rise($('#hk-count-l'), t, l2 + .3, 20);
+  },
+  problem(t, sc) {
+    const L = sc.lines.map((l) => l.start - sc.start);
+    const panel = (el, a, b) => { const k = p(t, a, .6) * (1 - p(t, b - .35, .35)); set(el, k, 0, (1 - p(t, a, .6)) * 50 - p(t, b - .35, .35) * 30); };
+    panel($('#pb1'), L[0], L[1]); panel($('#pb2'), L[1], L[2]); panel($('#pb3'), L[2], 999);
+    $('#pb1-hl').style.backgroundSize = `${p(t, L[0] + .8, .8) * 100}% 100%`;
+    rise($('#pb2-a'), t, L[1] + .1, 40); rise($('#pb2-b'), t, L[1] + .5, 40); rise($('#pb2-c'), t, L[1] + 1.6, 40);
+    const s = p(t, L[2] + 1.4, .45, back); set($('#pb3-stamp'), clamp(s * 3), 0, 0, 2 - s, -8);
+  },
+  intro(t, sc) {
+    const dur = sc.end - sc.start;
+    const w = p(t, 0, .7, easeInOut);
+    $('#in-wipe').style.clipPath = `circle(${w * 110}% at 50% 100%)`;
+    const d = p(t, .45, .6, back); set($('#in-dot'), clamp(d * 2), 0, 0, d);
+    rise($('#in-mark'), t, .35, 50, .8); rise($('#in-tag'), t, .9, 30, .8);
+  },
+  demo(t, sc) {
+    const L = sc.lines.map((l) => l.start - sc.start);
+    rise($('#dm-win'), t, 0, 60, .8);
+    // line 1: typing
+    const Q = 'freelancer ki income pe tax kitna hai?';
+    const n = Math.round(clamp((t - .6) / 1.9) * Q.length);
+    $('#dm-qt').textContent = Q.slice(0, n);
+    $('#dm-caret').style.opacity = n < Q.length ? (Math.floor(t * 3) % 2 ? 1 : .2) : 0;
+    // line 2: steps then answer
+    const steps = document.querySelectorAll('.st');
+    const ss = L[1] + .3, step = .9;
+    steps.forEach((el, i) => {
+      const k = p(t, ss + i * step, .4);
+      const done = t > ss + (i + 1) * step;
+      el.style.opacity = k * (done ? .55 : 1);
+      const dot = el.querySelector('.sd');
+      dot.style.background = done ? '#0F1B24' : (t > ss + i * step ? '#39FF14' : 'transparent');
+      dot.style.color = '#39FF14';
+      dot.textContent = done ? '✓' : '';
+    });
+    $('#dm-query').style.opacity = p(t, ss + step, .5);
+    // collapse steps when the answer starts
+    const ansStart = ss + 4 * step - .3;
+    const col = p(t, ansStart, .5, easeInOut);
+    $('#dm-steps').style.height = (1 - col) * 180 + 'px';
+    $('#dm-steps').style.overflow = 'hidden';
+    $('#dm-steps').style.opacity = 1 - col;
+    $('#dm-steps').style.marginTop = (1 - col) * 34 + 'px';
+    const words = document.querySelectorAll('.aw');
+    const per = Math.max(.06, (L[2] - ansStart - .6) / words.length);
+    words.forEach((w, i) => { w.style.opacity = p(t, ansStart + .3 + i * per, .25); });
+    document.querySelectorAll('#dm-ans .pill').forEach((pl) => { const o = +pl.parentElement.style.opacity; pl.style.transform = `scale(${.6 + .4 * o})`; pl.style.display = 'inline-grid'; });
+    // line 3: sources + drawer
+    document.querySelectorAll('.src').forEach((s, i) => rise(s, t, L[2] - .2 + i * .25, 20, .5));
+    const dk = p(t, L[2] + 1.6, .8, easeInOut);
+    set($('#dm-drawer'), clamp(dk * 2), (1 - dk) * 600, 0);
+  },
+  how(t, sc) {
+    const L = sc.lines.map((l) => l.start - sc.start);
+    rise($('#hw-title'), t, 0, 30); rise($('#hw-sub'), t, .2, 20);
+    ['n1', 'n2', 'n3', 'n4'].forEach((id, i) => { const k = p(t, .4 + i * .45, .6, back); const g = document.getElementById(id); g.style.opacity = clamp(k * 2); g.style.transformOrigin = 'center'; g.style.transformBox = 'fill-box'; g.style.transform = `scale(${.6 + .4 * k})`; });
+    ['e1', 'e2', 'e3'].forEach((id, i) => draw(id, p(t, .7 + i * .45, .4)));
+    // line 2: hybrid search
+    const hy = $('#hy'); hy.style.opacity = p(t, L[1], .5) * (1 - p(t, L[2] - .3, .3));
+    draw('hy1', p(t, L[1] + .5, .6)); draw('hy2', p(t, L[1] + .6, .6)); draw('hy3', p(t, L[1] + 1.4, .5));
+    document.getElementById('n2').querySelector('rect').setAttribute('fill', t > L[1] && t < L[2] ? '#B0E0E6' : '#FFFFFA');
+    // line 3: grade chips, loop pulse, generate lights
+    document.getElementById('n3').querySelector('rect').setAttribute('fill', t > L[2] ? '#B0E0E6' : '#FFFFFA');
+    document.querySelectorAll('.chip').forEach((c, i) => {
+      const k = p(t, L[2] + .2 + i * .1, .4);
+      const drop = c.dataset.keep === '0' ? p(t, L[2] + 1.5, .5) : 0;
+      c.style.opacity = k * (1 - drop * .75);
+    });
+    const n5 = document.getElementById('n5');
+    const lk = p(t, L[2] + 2.0, .5);
+    n5.style.opacity = lk;
+    draw('loop', p(t, L[2] + 2.1, .7));
+    const pl = document.getElementById('loop'), pulse = $('#pulse');
+    const pk = clamp((t - (L[2] + 2.9)) / 1.6);
+    if (pk > 0 && pk < 1) { const pt = pl.getPointAtLength(easeInOut(pk) * edgeLen.loop); pulse.setAttribute('cx', pt.x); pulse.setAttribute('cy', pt.y); } else pulse.setAttribute('cx', -50);
+    document.getElementById('n4r').setAttribute('fill', t > L[2] + 4.6 ? '#39FF14' : '#FFFFFA');
+  },
+  time(t, sc) {
+    const dur = sc.end - sc.start;
+    const hk = p(t, .6, dur - 2.2, easeInOut);
+    const year = 2002 + hk * 24;
+    $('#tm-handle').style.left = 220 + (year - 2002) / 24 * 1480 + 'px';
+    const swap = clamp((year - 2021.5) / 1);
+    rise($('#tm-card'), t, .3, 40);
+    $('#tm-old').style.opacity = 1 - swap; $('#tm-old').style.transform = `translateY(${-swap * 20}px)`;
+    $('#tm-new').style.opacity = swap; $('#tm-new').style.transform = `translateY(${(1 - swap) * 20}px)`;
+    $('#tm-n').textContent = Math.round(p(t, .4, 2.5) * 840);
+    rise($('#tm-count'), t, .2, 20);
+  },
+  numbers(t, sc) {
+    const L = sc.lines.map((l) => l.start - sc.start);
+    const at = [L[0], L[0] + 1.3, L[1] + .4];
+    document.querySelectorAll('.stat').forEach((s, i) => rise(s, t, at[i], 40));
+    document.querySelectorAll('.sv').forEach((v, i) => {
+      const to = +v.dataset.to, k = p(t, at[i], 1.6);
+      const txt = to < 1 ? (k * to).toFixed(3) : Math.round(k * to).toLocaleString('en-US');
+      (v.firstElementChild || v).textContent = txt;
+    });
+  },
+  outro(t, sc) {
+    rise($('#outro > div'), t, .1, 40, .8);
+    rise($('#ou-tag'), t, .6, 30, .8);
+    document.querySelectorAll('#ou-stack .tag').forEach((g, i) => {
+      g.style.cssText = 'border:2px solid #0F1B24;border-radius:999px;padding:10px 20px;background:#FFFFFA;';
+      rise(g, t, 1.2 + i * .12, 20, .5);
+    });
+    rise($('#ou-team'), t, 1.9, 20, .8);
+  },
+};
+
+const NO_CAPTION = new Set(['intro', 'outro']);
+
+function render(t) {
+  for (const sc of TL.scenes) {
+    const el = document.getElementById(sc.id);
+    const local = t - sc.start;
+    const visible = t >= sc.start - .01 && t < sc.end + .45;
+    if (!visible) { el.style.opacity = 0; continue; }
+    const fin = clamp(local / .45), fout = 1 - clamp((t - sc.end) / .45);
+    el.style.opacity = sc.id === 'intro' ? fout : Math.min(fin, fout);
+    if (sc.id === 'outro') el.style.opacity = fin;
+    S[sc.id](local, sc);
+  }
+  // captions
+  let line = null;
+  for (const sc of TL.scenes) if (!NO_CAPTION.has(sc.id)) for (const l of sc.lines) if (t >= l.start - .05 && t < l.end + .25) line = l;
+  const cap = $('#cap');
+  if (line) { $('#capt').textContent = line.show; cap.style.opacity = clamp((t - line.start + .05) / .2) * clamp((line.end + .25 - t) / .2); }
+  else cap.style.opacity = 0;
+}
+
+window.setup = (timeline) => { TL = timeline; render(0); };
+window.render = render;
+</script>
+</body>
+</html>

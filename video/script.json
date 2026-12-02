@@ -1,0 +1,38 @@
+{
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+8%",
+  "scenes": [
+    { "id": "hook", "lines": [
+      "Pakistani tax law changes every single year.",
+      "And the answers people need are buried in thousands of pages."
+    ]},
+    { "id": "problem", "lines": [
+      "Amendments hide in footnotes.",
+      "Most people ask in Urdu or Roman Urdu, but the law is written in English.",
+      "And a general chatbot answers from memory, so its rates are often out of date."
+    ]},
+    { "id": "intro", "lines": [
+      "So we built TaxChronos."
+    ]},
+    { "id": "demo", "lines": [
+      "Ask a question in English, Urdu, or Roman Urdu.",
+      "TaxChronos turns it into the language of the statute, searches the law, checks what it found, and writes the answer.",
+      "Every claim is cited to its section, so you can open the source and read it yourself."
+    ]},
+    { "id": "how", "lines": [
+      "Under the hood, it's corrective RAG, orchestrated with LangGraph.",
+      "Hybrid search blends vector and keyword matching inside Postgres.",
+      "A grader keeps only what's relevant, and if nothing fits, the query is rewritten and searched again."
+    ]},
+    { "id": "time", "lines": [
+      { "say": "Every passage knows when it was in force, so the index also keeps eight hundred and forty superseded passages, the law as it used to read.", "show": "Every passage knows when it was in force, so the index also keeps 840 superseded passages, the law as it used to read." }
+    ]},
+    { "id": "numbers", "lines": [
+      { "say": "Twelve official documents. Three thousand five hundred and forty passages.", "show": "12 official documents. 3,540 passages." },
+      { "say": "And on RAGAS, a faithfulness score of zero point nine six five.", "show": "And on RAGAS, a faithfulness score of 0.965." }
+    ]},
+    { "id": "outro", "lines": [
+      "TaxChronos. Pakistani tax law, answered from the statute."
+    ]}
+  ]
+}
