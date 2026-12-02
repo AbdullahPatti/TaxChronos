@@ -213,6 +213,32 @@ html[data-theme="forest-coral"] {
   color-scheme: light;
 }
 
+/* 9. Cream Forest (light): cream beige #F2E8D5, dark forest green #1E5631, gold #D7A93F */
+html[data-theme="cream-forest"] {
+  --bg: #F2E8D5;
+  --surface: #FBF5E7;
+  --surface-alt: #153A24;
+  --text: #16331E;
+  --text-muted: #51634F;
+  --accent: #1E5631;
+  --on-accent: #F5EFDF;
+  --accent-2: #D7A93F;
+  --border: #E3D6B8;
+  --accent-text: #184A2A;
+  --on-alt: #F3FAF1;
+  --muted-alt: #AFC9B2;
+  --accent-soft: rgba(30, 86, 49, .12);
+  --ring: #1E5631;
+  --shadow: 0 1px 2px rgba(30, 50, 25, .06), 0 16px 40px rgba(20, 60, 35, .12);
+  color-scheme: light;
+}
+/* This theme's accent is dark green, so on the dark-green alternating tiles
+   the accent-coloured bits (stat numbers, tile icon, footer hover) would be
+   invisible against the tile; use the gold accent-2 there instead. */
+html[data-theme="cream-forest"] .stat b,
+html[data-theme="cream-forest"] .tile--alt .tile__icon,
+html[data-theme="cream-forest"] .footer__links a:hover { color: var(--accent-2); }
+
 /* --------------------------------------------------------------------------
    3. Reset & base
    -------------------------------------------------------------------------- */

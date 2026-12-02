@@ -60,6 +60,7 @@ const THEMES = [
   { id: 'teal-lime', name: 'Teal Lime', bg: '#082E38', accent: '#C6FF00' },
   { id: 'graphite-sun', name: 'Graphite Sun', bg: '#1F2124', accent: '#FFD93D' },
   { id: 'forest-coral', name: 'Forest Coral', bg: '#FFF8E7', accent: '#FF7F6B' },
+  { id: 'cream-forest', name: 'Cream Forest', bg: '#F2E8D5', accent: '#1E5631' },
 ];
 const DEFAULT_THEME = 'midnight-gold';
 const THEME_KEY = 'taxchronos.theme';
