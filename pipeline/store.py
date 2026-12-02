@@ -8,12 +8,21 @@ from psycopg_pool import ConnectionPool
 load_dotenv()
 
 pool = ConnectionPool(
-    os.environ["DATABASE_URL"],
+    os.getenv("DATABASE_URL", ""),
     min_size=1,
-    max_size=4,
+    max_size=int(os.getenv("DB_POOL_SIZE", "4")),
     kwargs={"row_factory": dict_row, "prepare_threshold": None},
-    open=True,
+    open=False,
 )
+
+
+def connection():
+    """Borrow a connection, opening the pool on first use so importing this module never touches the network."""
+    if pool.closed:
+        if not os.getenv("DATABASE_URL"):
+            raise RuntimeError("DATABASE_URL is not set")
+        pool.open()
+    return pool.connection()
 
 
 def vector(values):
@@ -21,8 +30,23 @@ def vector(values):
 
 
 def search(query, embedding, as_of=None, k=12):
-    with pool.connection() as conn:
+    with connection() as conn:
         return conn.execute(
             "select * from hybrid_search(%s, %s::vector, %s, %s)",
             (query, vector(embedding), as_of or date.today(), k),
         ).fetchall()
+
+
+def sources():
+    with connection() as conn:
+        return conn.execute(
+            """select source, title, count(*) as chunks,
+                      count(*) filter (where effective_to is null) as current,
+                      min(effective_from) as effective_from
+               from chunks group by source, title order by chunks desc"""
+        ).fetchall()
+
+
+def ping():
+    with connection() as conn:
+        conn.execute("select 1")
