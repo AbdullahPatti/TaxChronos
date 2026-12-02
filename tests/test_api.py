@@ -49,6 +49,8 @@ def events(text):
 def test_index_serves_ui(client):
     response = client.get("/")
     assert response.status_code == 200 and "<html" in response.text.lower()
+    for asset in ("styles.css", "app.js", "fonts/gazpacho-regular.otf"):
+        assert client.get(f"/static/{asset}").status_code == 200
 
 
 def test_health_ok(client, monkeypatch):

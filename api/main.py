@@ -10,6 +10,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from pipeline import store
@@ -109,16 +110,7 @@ def index():
     return FileResponse(UI)
 
 
-# Serve the two extra static assets the UI is split into (CSS + JS).
-# Static-file serving only, no application logic.
-@app.get("/styles.css", include_in_schema=False)
-def styles():
-    return FileResponse(UI.parent / "styles.css", media_type="text/css")
-
-
-@app.get("/app.js", include_in_schema=False)
-def app_js():
-    return FileResponse(UI.parent / "app.js", media_type="text/javascript")
+app.mount("/static", StaticFiles(directory=UI.parent), name="static")
 
 
 @app.get("/health")

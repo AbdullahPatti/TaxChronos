@@ -1,427 +1,135 @@
 <!doctype html>
-<html lang="en" data-theme="midnight-gold">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="TaxChronos: a time-aware, self-correcting RAG system for Pakistani tax law. Ask in English, Urdu or Roman Urdu and get an answer grounded in the statute, cited to the section, for any date.">
-<meta name="color-scheme" content="light dark">
-<title>TaxChronos: Pakistani tax law, as of any date</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TaxChronos · Pakistani tax law, answered from the statute</title>
+<meta name="description" content="Ask about Pakistani income tax, sales tax, withholding or foreign exchange rules in English, Urdu or Roman Urdu. Every answer cites the section it comes from.">
+<meta name="theme-color" content="#FFFFF0">
+<meta property="og:title" content="TaxChronos">
+<meta property="og:description" content="Pakistani tax law, answered from the statute, with every claim cited to its section.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F1B24'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2339FF14'/%3E%3C/svg%3E">
 
-<!-- Inline SVG favicon (data URI, no external request, avoids a 404). -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230B0B0F'/%3E%3Ccircle cx='12' cy='12' r='6.3' fill='none' stroke='%23FFC300' stroke-width='2'/%3E%3Cpath d='M12 8.4V12l2.4 1.5' fill='none' stroke='%23FFC300' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-
-<!-- Only external resource permitted: Google Fonts (Noto Nastaliq Urdu for Urdu
-     script). Latin text uses the system font stack, defined in styles.css. -->
+<link rel="preload" href="/static/fonts/gazpacho-regular.otf" as="font" type="font/otf" crossorigin>
+<link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;700&display=swap" rel="stylesheet">
-
-<link rel="stylesheet" href="/styles.css">
+<!-- Urdu script only: Latin text never uses this face. -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css">
 </head>
-<body>
+<body data-view="home">
 
-<!-- ======================================================================
-     Inline SVG icon sprite (no external images). Referenced via <use>.
-     ====================================================================== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="i-logo" viewBox="0 0 24 24" fill="none">
-    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
-    <path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  </symbol>
-  <symbol id="i-palette" viewBox="0 0 24 24" fill="none">
-    <path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.9 2-2 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-7.7-9-7.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-    <circle cx="7.5" cy="12" r="1.1" fill="currentColor"/>
-    <circle cx="9.5" cy="8" r="1.1" fill="currentColor"/>
-    <circle cx="14" cy="7.5" r="1.1" fill="currentColor"/>
-  </symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none">
-    <rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/>
-    <path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-  </symbol>
-  <symbol id="i-send" viewBox="0 0 24 24" fill="none"><path d="M4 12l15-7-5 16-3.5-6L4 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24" fill="none"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" stroke="currentColor" stroke-width="1.8"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.5 2.3 2.5 14.7 0 17M12 3.5c-2.5 2.3-2.5 14.7 0 17" stroke="currentColor" stroke-width="1.8"/></symbol>
-  <symbol id="i-quote" viewBox="0 0 24 24" fill="none"><path d="M6 7h5v5a4 4 0 0 1-4 4M13 7h5v5a4 4 0 0 1-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-loop" viewBox="0 0 24 24" fill="none"><path d="M4 9a8 8 0 0 1 13.7-3.3L20 8M20 15a8 8 0 0 1-13.7 3.3L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 4v4h-4M4 20v-4h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-info" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></symbol>
-  <symbol id="i-warn" viewBox="0 0 24 24" fill="none"><path d="M12 4l9 15.5H3L12 4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></symbol>
-  <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.54 9.54 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.86l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </svg>
 
-<!-- ======================================================================
-     Top navigation
-     ====================================================================== -->
-<header class="nav">
-  <div class="nav__inner">
-    <a class="wordmark" href="#home" data-link aria-label="TaxChronos home">
-      <svg class="wordmark__glyph" aria-hidden="true"><use href="#i-logo"/></svg>
-      TaxChronos<span class="dot">.</span>
-    </a>
-
-    <nav class="nav__links" id="navLinks" aria-label="Primary">
-      <a class="nav__link" href="#ask" data-link>Ask</a>
-      <a class="nav__link" href="#how" data-link>How it works</a>
-      <a class="nav__link" href="#sources" data-link>Sources</a>
-      <a class="nav__link" href="#evaluation" data-link>Evaluation</a>
-    </nav>
-
-    <div class="nav__spacer"></div>
-
-    <div class="nav__actions">
-      <!-- Theme switcher -->
-      <div class="theme">
-        <button class="icon-btn" id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-label="Change colour theme">
-          <svg aria-hidden="true"><use href="#i-palette"/></svg>
-        </button>
-        <div class="theme__menu" id="themeMenu" role="menu" aria-label="Colour themes">
-          <div class="theme__title">Colour theme</div>
-          <div class="theme__grid" id="themeGrid"><!-- swatches injected by app.js --></div>
-        </div>
-      </div>
-
-      <a class="btn btn-primary btn-sm nav__cta-desktop" href="#ask" data-link>Ask a question</a>
-
-      <button class="icon-btn nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
-        <svg aria-hidden="true"><use href="#i-menu"/></svg>
-      </button>
-    </div>
+<header class="top">
+  <div class="top__inner">
+    <a class="brand" href="#" aria-label="TaxChronos home"><span class="brand__dot" aria-hidden="true"></span>TaxChronos</a>
+    <a class="btn btn--ink only-home" href="#ask">Ask a question</a>
+    <button class="btn btn--ghost only-ask" id="newChat" type="button" hidden><svg aria-hidden="true"><use href="#i-plus"/></svg>New question</button>
   </div>
 </header>
 
-<main id="main">
+<main>
+  <!-- Landing -->
+  <section class="view" id="view-home" aria-labelledby="home-title">
+    <div class="hero wrap">
+      <p class="hero__scope">Income tax · Sales tax · Withholding · Foreign exchange</p>
+      <h1 id="home-title">Pakistani tax law, <em>answered from the&nbsp;statute.</em></h1>
+      <p class="hero__sub">Ask in English, Urdu or Roman Urdu. Every answer points to the section, page and text it rests on.</p>
 
-  <!-- ====================================================================
-       #home
-       ==================================================================== -->
-  <section class="page" id="page-home" aria-labelledby="home-h1">
-    <div class="hero">
-      <div class="container hero__grid">
-        <div class="hero__copy">
-          <h1 id="home-h1">Pakistani tax law, as it stood on any date.</h1>
-          <p class="hero__sub">Answers in English, Urdu or Roman Urdu, cited to the section, for the law in force on the date you choose.</p>
-          <div class="hero__cta">
-            <a class="btn btn-primary" href="#ask" data-link>Ask a question</a>
-            <a class="btn btn-secondary" href="#how" data-link>How it works</a>
-          </div>
+      <form class="hero__ask" id="heroForm" autocomplete="off">
+        <label class="sr-only" for="heroInput">Your question</label>
+        <input id="heroInput" dir="auto" maxlength="1000" placeholder="Who has to file an income tax return?">
+        <button class="btn btn--neon" type="submit">Ask <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </form>
+      <div class="hero__try" id="heroTry"></div>
+    </div>
+
+    <div class="band">
+      <div class="wrap band__grid">
+        <div>
+          <h2>Read the answer.<br><em>Then read the law.</em></h2>
+          <p>Each number in an answer opens the passage behind it: the document, the section, the page, and the amendment notes attached to that text. If the law on file does not cover your question, you are told so.</p>
         </div>
 
-        <!-- Dropbox-style floating product cards (the real product) -->
-        <div class="hero__visual" aria-hidden="true">
-          <div class="float float--q">
-            <div class="float__label"><svg width="12" height="12" style="display:inline;vertical-align:-1px"><use href="#i-globe"/></svg> Roman Urdu</div>
-            <div class="float__q">freelancer ki income pe tax kitna hai agar PSEB registered ho?</div>
+        <figure class="sample" aria-label="Example answer">
+          <div class="sample__q">Who has to file an income tax return?</div>
+          <div class="sample__a">
+            <p>Under section 114(1) of the Income Tax Ordinance, every company must file a return of income <span class="cite cite--static">1</span>. So must any other person whose taxable income for the year exceeds the maximum amount not chargeable to tax, any non-profit organization, and every person whose income is subject to final taxation <span class="cite cite--static">1</span>.</p>
           </div>
-          <div class="float float--a">
-            <div class="float__label"><svg width="12" height="12" style="display:inline;vertical-align:-1px"><use href="#i-quote"/></svg> Cited answer</div>
-            <p>Export proceeds of IT &amp; IT-enabled services are taxed at <strong>0.25%</strong> for PSEB-registered persons, as a final tax under section 154A.<span class="cite" style="pointer-events:none">1</span></p>
-            <div class="float__chips">
-              <span class="float__chip">§154A</span>
-              <span class="float__chip">First Schedule</span>
-            </div>
+          <div class="sample__src">
+            <div class="sample__src-head"><span class="cite cite--static">1</span>Section 114: Return of income</div>
+            <div class="sample__src-meta">Income Tax Ordinance, 2001 · page 241</div>
+            <blockquote>(1) Subject to this Ordinance, the following persons are required to furnish a return of income for a tax year, namely: (a) every company; (ab) every person (other than a company) whose taxable income for the year exceeds the maximum amount that is not chargeable to tax…</blockquote>
           </div>
-          <div class="float float--badge">
-            <svg aria-hidden="true"><use href="#i-calendar"/></svg>
-            <div class="float__badge-txt">
-              <b>Law as in force on</b>
-              <span>1 Jan 2021</span>
-            </div>
-          </div>
-        </div>
+        </figure>
       </div>
     </div>
 
-    <!-- Apple-style feature tiles -->
-    <div class="section section--tight">
-      <div class="container">
-        <div class="section__head reveal">
-          <div class="eyebrow">Why TaxChronos</div>
-          <h2>The law, not a guess.</h2>
-          <p>A general chatbot answers tax questions from memory, so it gives out-of-date rates and can't say where they come from. TaxChronos answers from the statute itself.</p>
-        </div>
-
-        <div class="tiles">
-          <div class="tile reveal">
-            <svg class="tile__icon" aria-hidden="true"><use href="#i-globe"/></svg>
-            <h3>Ask in your language</h3>
-            <p class="tile__sub">English, Urdu or Roman Urdu. The router translates your question into the vocabulary of the statute before it searches.</p>
-          </div>
-
-          <div class="tile reveal">
-            <svg class="tile__icon" aria-hidden="true"><use href="#i-quote"/></svg>
-            <h3>Every claim cited</h3>
-            <p class="tile__sub">Each sentence carries a <span class="cite" style="pointer-events:none">n</span> pointing to the exact section, page and passage it came from. Nothing is invented.</p>
-          </div>
-
-          <div class="tile tile--alt reveal">
-            <svg class="tile__icon" aria-hidden="true"><use href="#i-clock"/></svg>
-            <h3>Law as of any date</h3>
-            <p class="tile__sub">Every chunk carries the dates it was in force, so you can read the law as it stood in a past tax year.</p>
-            <div class="tile__demo">
-              Division IVA minimum tax: <span class="was">a flat 1%</span> before July 2022. Pick an earlier date and you get the old rate.
-            </div>
-          </div>
-
-          <div class="tile reveal">
-            <svg class="tile__icon" aria-hidden="true"><use href="#i-loop"/></svg>
-            <h3>Checks its own work</h3>
-            <p class="tile__sub">A grader reads what came back. If nothing is relevant, the system rewrites the query and searches again before it answers.</p>
-          </div>
-        </div>
-      </div>
+    <div class="wrap cover">
+      <h2>What it reads</h2>
+      <p class="cover__note">Official texts as amended up to 30 June 2026.</p>
+      <ol class="docs">
+        <li><span>Income Tax Ordinance, 2001</span><small>FBR</small></li>
+        <li><span>Income Tax Rules, 2002</span><small>FBR</small></li>
+        <li><span>Sales Tax Act, 1990</span><small>FBR</small></li>
+        <li><span>Finance Act, 2026</span><small>FBR</small></li>
+        <li><span>Withholding Tax Rate Card</span><small>FBR</small></li>
+        <li><span>IRIS 2.0 Return Filing Manual</span><small>FBR</small></li>
+        <li><span>Punjab Sales Tax on Services Act, 2012</span><small>PRA</small></li>
+        <li><span>Foreign Exchange Manual, chapters 6, 10, 12, 14, 21</span><small>SBP</small></li>
+      </ol>
+      <a class="btn btn--ink cover__cta" href="#ask">Ask a question <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
 
-    <!-- Example questions strip -->
-    <div class="section section--tight">
-      <div class="container">
-        <div class="section__head reveal">
-          <h2>Try a question</h2>
-          <p>Tap any example to open it in the chat.</p>
-        </div>
-        <div class="examples reveal" id="homeExamples"><!-- injected by app.js --></div>
-      </div>
-    </div>
+    <footer class="foot wrap">
+      <span class="brand brand--sm"><span class="brand__dot" aria-hidden="true"></span>TaxChronos</span>
+      <span>Not legal advice. Check the cited section before you act on it.</span>
+    </footer>
   </section>
 
-  <!-- ====================================================================
-       #ask: the main app
-       ==================================================================== -->
-  <section class="page" id="page-ask" aria-labelledby="ask-h1">
-    <div class="ask">
-      <div class="ask__scroll" id="askScroll">
-        <div class="ask__col">
-          <h1 id="ask-h1" class="sr-only">Ask TaxChronos</h1>
-
-          <!-- Empty state (hidden once a conversation starts) -->
-          <div class="ask__empty" id="askEmpty">
-            <h1>Ask the law, in your own words.</h1>
-            <p>Income tax, sales tax, withholding, foreign exchange. Cited to the section and the date it was in force.</p>
-            <div class="ask__chips" id="askChips"><!-- injected by app.js --></div>
-          </div>
-
-          <!-- Conversation thread. Live regions sit on each stepper and answer. -->
-          <div id="thread"></div>
+  <!-- Q&A -->
+  <section class="view" id="view-ask" aria-label="Ask a question" hidden>
+    <div class="chat" id="chatScroll">
+      <div class="chat__col">
+        <div class="empty" id="empty">
+          <h1>What would you like to know?</h1>
+          <p>Ask about income tax, sales tax, withholding or foreign exchange rules.</p>
+          <ul class="suggest" id="suggest"></ul>
         </div>
-      </div>
-
-      <!-- Composer -->
-      <div class="composer-wrap">
-        <form class="composer" id="composer" autocomplete="off">
-          <!-- As-of date control -->
-          <div class="asof">
-            <button type="button" class="asof__btn" id="asofBtn" aria-haspopup="true" aria-expanded="false">
-              <svg aria-hidden="true"><use href="#i-calendar"/></svg>
-              Law as of <b id="asofLabel">Today</b>
-              <svg aria-hidden="true" style="width:12px;height:12px"><use href="#i-chevron"/></svg>
-            </button>
-            <div class="asof__pop" id="asofPop" role="dialog" aria-label="Choose the date the law applied">
-              <h4>Preset dates</h4>
-              <div class="asof__presets" id="asofPresets"><!-- injected by app.js --></div>
-              <div class="asof__custom">
-                <label for="asofCustom">Custom date</label>
-                <input type="date" id="asofCustom" aria-label="Custom date">
-              </div>
-            </div>
-          </div>
-
-          <div class="composer__row">
-            <label class="sr-only" for="input">Your question</label>
-            <textarea id="input" rows="1" dir="auto" required
-              placeholder="Ask about income tax, sales tax, withholding, foreign exchange…"></textarea>
-            <button class="send" id="send" type="submit" aria-label="Send question">
-              <svg aria-hidden="true"><use href="#i-send"/></svg>
-            </button>
-          </div>
-        </form>
-        <p class="composer__note">Not legal advice. Check the cited section before you act on it. Enter sends · Shift+Enter for a new line.</p>
+        <div id="thread" class="thread"></div>
       </div>
     </div>
-  </section>
 
-  <!-- ====================================================================
-       #how
-       ==================================================================== -->
-  <section class="page" id="page-how" aria-labelledby="how-h1">
-    <div class="section">
-      <div class="container">
-        <div class="section__head reveal">
-          <div class="eyebrow">How it works</div>
-          <h2 id="how-h1">Corrective RAG, step by step.</h2>
-          <p>Every question runs through the same inspectable pipeline: route, retrieve, grade, an optional rewrite, then generate. About 13-15 seconds, three LLM calls (five if it rewrites).</p>
-        </div>
-
-        <!-- Inline SVG flow diagram -->
-        <div class="flow reveal" role="img" aria-label="Pipeline flow: Route leads to Retrieve, then Grade. Grade either goes to Generate, or to Rewrite which loops back to Retrieve. Route can also reply directly for chit-chat.">
-          <svg viewBox="0 0 920 300" preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-                <path class="farrow" d="M0 0L9 4.5L0 9Z"/>
-              </marker>
-            </defs>
-
-            <!-- edges -->
-            <path class="fedge" d="M170 142 H236" marker-end="url(#ah)"/>
-            <path class="fedge" d="M390 142 H456" marker-end="url(#ah)"/>
-            <path class="fedge" d="M610 142 H716" marker-end="url(#ah)"/>
-            <!-- grade -> rewrite -> retrieve loop -->
-            <path class="fedge" d="M520 174 V232 H440" marker-end="url(#ah)"/>
-            <path class="fedge" d="M350 232 H300 V174" marker-end="url(#ah)"/>
-            <!-- route -> reply (chit-chat) -->
-            <path class="fedge" d="M100 110 V66 H236" marker-end="url(#ah)"/>
-
-            <!-- edge labels -->
-            <text class="flabel" x="636" y="132">relevant</text>
-            <text class="flabel" x="528" y="210">nothing found</text>
-            <text class="flabel" x="112" y="60">chit-chat</text>
-
-            <!-- nodes -->
-            <g><rect class="fnode" x="20" y="110" width="150" height="64" rx="14"/>
-              <text class="ftext" x="95" y="138" text-anchor="middle">Route</text>
-              <text class="ftext--sm" x="95" y="157" text-anchor="middle">language · intent · query</text></g>
-
-            <g><rect class="fnode" x="240" y="110" width="150" height="64" rx="14"/>
-              <text class="ftext" x="315" y="138" text-anchor="middle">Retrieve</text>
-              <text class="ftext--sm" x="315" y="157" text-anchor="middle">hybrid + RRF · as-of</text></g>
-
-            <g><rect class="fnode fnode--accent" x="460" y="110" width="150" height="64" rx="14"/>
-              <text class="ftext" x="535" y="138" text-anchor="middle">Grade</text>
-              <text class="ftext--sm" x="535" y="157" text-anchor="middle">relevant / ambiguous</text></g>
-
-            <g><rect class="fnode fnode--accent" x="716" y="110" width="184" height="64" rx="14"/>
-              <text class="ftext" x="808" y="138" text-anchor="middle">Generate</text>
-              <text class="ftext--sm" x="808" y="157" text-anchor="middle">cited, date-aware answer</text></g>
-
-            <g><rect class="fnode" x="350" y="206" width="150" height="52" rx="14"/>
-              <text class="ftext" x="425" y="237" text-anchor="middle">Rewrite</text></g>
-
-            <g><rect class="fnode" x="236" y="42" width="154" height="48" rx="14"/>
-              <text class="ftext" x="313" y="71" text-anchor="middle">Reply, no search</text></g>
-          </svg>
-        </div>
-
-        <div class="story" id="howStory"><!-- step tiles injected by app.js --></div>
-      </div>
+    <div class="composer-wrap">
+      <form class="composer" id="composer" autocomplete="off">
+        <label class="sr-only" for="input">Your question</label>
+        <textarea id="input" rows="1" dir="auto" maxlength="1000" placeholder="Ask a tax question"></textarea>
+        <button class="send" id="send" type="submit" aria-label="Send"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+      </form>
+      <p class="composer__note">Answers come from the cited law. Not legal advice.</p>
     </div>
   </section>
-
-  <!-- ====================================================================
-       #sources
-       ==================================================================== -->
-  <section class="page" id="page-sources" aria-labelledby="src-h1">
-    <div class="section">
-      <div class="container">
-        <div class="section__head reveal">
-          <div class="eyebrow">The corpus</div>
-          <h2 id="src-h1">12 official documents, indexed once.</h2>
-          <p>Every answer is grounded in these primary sources: FBR statutes and guides, a provincial act, and the State Bank's Foreign Exchange Manual.</p>
-        </div>
-
-        <div class="stats reveal">
-          <div class="stat"><b>2,773</b><span>pages of statute</span></div>
-          <div class="stat"><b>3,540</b><span>searchable chunks</span></div>
-          <div class="stat"><b>840</b><span>historical versions</span></div>
-        </div>
-
-        <div class="docs" id="docsGrid"><!-- injected by app.js --></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ====================================================================
-       #evaluation
-       ==================================================================== -->
-  <section class="page" id="page-evaluation" aria-labelledby="eval-h1">
-    <div class="section">
-      <div class="container">
-        <div class="section__head reveal">
-          <div class="eyebrow">Evaluation</div>
-          <h2 id="eval-h1">Does the correction earn its keep?</h2>
-        </div>
-        <p class="eval-note reveal">On a 20-question subset (judged by gemini-3.5-flash-lite), <strong>crag matches naive on faithfulness</strong> and edges ahead on answer relevancy, but it <strong>trails on context precision</strong> and runs about <strong>2 seconds slower</strong>, so the extra steps haven't yet paid for themselves. Both pipelines found the right source for all 20 questions.</p>
-
-        <div class="metrics reveal" id="metricCards"><!-- injected by app.js --></div>
-
-        <div class="eval-legend reveal">
-          <span><i style="background:var(--accent-2)"></i> naive (dense top-4)</span>
-          <span><i style="background:var(--accent)"></i> crag (corrective RAG)</span>
-        </div>
-
-        <div class="eval-table-wrap reveal" style="margin-top:40px">
-          <table class="eval">
-            <thead>
-              <tr><th>Pipeline</th><th>Faithfulness</th><th>Answer relevancy</th><th>Context precision</th><th>Context recall</th><th>p50 latency</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>naive</td><td>0.965</td><td>0.909</td><td>0.915</td><td>1.000</td><td>13.3 s</td></tr>
-              <tr><td>crag</td><td>0.965</td><td>0.934</td><td>0.869</td><td>0.975</td><td>15.4 s</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
 </main>
 
-<!-- ======================================================================
-     Footer
-     ====================================================================== -->
-<footer class="footer">
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <a class="wordmark" href="#home" data-link>
-          <svg class="wordmark__glyph" aria-hidden="true"><use href="#i-logo"/></svg>
-          TaxChronos
-        </a>
-        <p>A time-aware, self-correcting RAG system for Pakistani tax law. Final-year Data Science project.</p>
-      </div>
-
-      <div class="footer__team">
-        <h4>Team</h4>
-        <ul>
-          <li>Muhammad Abdullah Haroon <span>23L-0734</span></li>
-          <li>Khadija Fatima <span>23L-0976</span></li>
-          <li>Hussain Farhan <span>23L-2521</span></li>
-        </ul>
-      </div>
-
-      <div class="footer__team">
-        <h4>Project</h4>
-        <div class="footer__links">
-          <span style="color:var(--muted-alt);font-size:15px">FAST NUCES Lahore</span>
-          <span style="color:var(--muted-alt);font-size:15px">Data Science · CS4048</span>
-          <a href="https://github.com/AbdullahPatti/TaxChronos" target="_blank" rel="noopener">
-            <svg aria-hidden="true"><use href="#i-github"/></svg> GitHub repository
-          </a>
-        </div>
-      </div>
-    </div>
-    <div class="footer__bar">© 2026 TaxChronos · FAST NUCES Lahore, Data Science CS4048 · Not legal advice.</div>
-  </div>
-</footer>
-
-<!-- ======================================================================
-     Citation drawer (side drawer on desktop, bottom sheet on mobile)
-     ====================================================================== -->
-<div class="drawer-backdrop" id="drawerBackdrop"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerSection" aria-hidden="true">
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
   <div class="drawer__head">
-    <span class="n" id="drawerN">1</span>
-    <h3 id="drawerTitle">Citation</h3>
-    <button class="icon-btn" id="drawerClose" aria-label="Close citation">
-      <svg aria-hidden="true"><use href="#i-close"/></svg>
-    </button>
+    <span class="cite" id="drawerN">1</span>
+    <button class="icon-btn" id="drawerClose" type="button" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
-  <div class="drawer__body" id="drawerBody"><!-- injected by app.js --></div>
+  <h2 id="drawerTitle"></h2>
+  <div class="drawer__body" id="drawerBody"></div>
 </aside>
 
-<script src="/app.js" defer></script>
+<script src="/static/app.js" defer></script>
 </body>
 </html>
