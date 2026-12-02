@@ -93,7 +93,8 @@ function inline(str, parent, resolve) {
     if (m[1] != null) { const s = el('strong'); inline(m[1], s, resolve); parent.append(s); }
     else if (m[2] != null) parent.append(el('code', null, m[2]));
     else if (m[3] != null) { const s = el('em'); inline(m[3], s, resolve); parent.append(s); }
-    else parent.append(citeButton(m[4], resolve(m[4])));
+    // <wbr> lets "hai[1][2][3]" wrap between pills; Safari will not break between inline-blocks on its own
+    else parent.append(document.createElement('wbr'), citeButton(m[4], resolve(m[4])));
     last = RE.lastIndex;
   }
   if (last < str.length) parent.append(str.slice(last));
@@ -365,8 +366,24 @@ function initComposer() {
   input.addEventListener('input', fit);
 }
 
+/* ---------- phone keyboard ----------
+   When the keyboard opens, iOS Safari scrolls the whole page instead of resizing it, so the header and
+   composer float. Pin the Q&A view to the visible area and undo that scroll. */
+function initViewport() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const fit = () => {
+    document.documentElement.style.setProperty('--app-h', vv.height + 'px');
+    if (document.body.dataset.view === 'ask' && window.scrollY) window.scrollTo(0, 0);
+  };
+  vv.addEventListener('resize', fit);
+  vv.addEventListener('scroll', fit);
+  fit();
+}
+
 /* ---------- boot ---------- */
 function init() {
+  initViewport();
   initHome();
   initSuggestions();
   initComposer();
