@@ -294,7 +294,10 @@ function initAsOf() {
     b.addEventListener('click', () => { $('#asofCustom').value = ''; setAsOf(p.value, p.label); closeMenus(); });
     presets.appendChild(b);
   });
-  $('#asofCustom').addEventListener('change', (e) => {
+  const custom = $('#asofCustom');
+  custom.min = '2001-07-01';                            // backend rejects as_of before the Ordinance
+  custom.max = new Date().toISOString().slice(0, 10);   // ...and any future date
+  custom.addEventListener('change', (e) => {
     const v = e.target.value;
     if (v) setAsOf(v, prettyDate(v));
   });
@@ -529,6 +532,15 @@ async function runPipeline(bot, question, asOf) {
   scrollToEnd();
 
   let lastQuery = null;
+  let draft = null, draftText = '', painting = false, fromCache = false;
+  // Repaint the streaming draft on an animation frame (not every token).
+  const paintDraft = () => {
+    painting = false;
+    if (!draft) return;
+    draft.textContent = '';
+    draft.appendChild(renderMarkdown(draftText, () => null));   // citations resolved on the final event
+    scrollToEnd();
+  };
 
   try {
     const res = await fetch('/chat', {
@@ -540,11 +552,11 @@ async function runPipeline(bot, question, asOf) {
     if (!res.ok) {
       if (res.status === 429) {
         let detail = 'Too many questions, try again in a minute.';
-        try { detail = (await res.json()).detail || detail; } catch (_) { /* ignore */ }
+        try { detail = detailMessage(await res.json(), detail); } catch (_) { /* ignore */ }
         return showRateLimit(bot, box, question, asOf, detail);
       }
       let detail = 'The server could not answer this one.';
-      try { detail = (await res.json()).detail || detail; } catch (_) { /* ignore */ }
+      try { detail = detailMessage(await res.json(), detail); } catch (_) { /* ignore */ }
       throw new PipeError(detail);
     }
 
@@ -563,6 +575,12 @@ async function runPipeline(bot, question, asOf) {
         let data; try { data = JSON.parse(dataStr); } catch (_) { continue; }
 
         if (name === 'step') {
+          if (data.node === 'cache') {             // cached hit: no real pipeline ran
+            fromCache = true;
+            stepper.hidden = true;
+            if (data.query) lastQuery = data.query;
+            continue;
+          }
           const q = data.query;
           if (data.node === 'route') {
             stepActivate(stepper, 'route', q ? 'In statutory English: <code>' + esc(q) + '</code>' : null);
@@ -574,9 +592,19 @@ async function runPipeline(bot, question, asOf) {
             stepActivate(stepper, data.node);
           }
           scrollToEnd();
+        } else if (name === 'token') {             // answer text, streamed as it is written
+          if (!draft) {
+            stepActivate(stepper, 'generate');
+            draft = el('div', 'answer');
+            draft.dir = 'auto';
+            box.appendChild(draft);
+          }
+          draftText += data.text || '';
+          if (!painting) { painting = true; requestAnimationFrame(paintDraft); }
         } else if (name === 'answer') {
+          if (draft) { draft.remove(); draft = null; }   // replace the draft with the cited final answer
           stepFinishAll(stepper);
-          renderAnswer(bot, box, data, lastQuery);
+          renderAnswer(bot, box, data, lastQuery, fromCache);
           scrollToEnd();
         } else if (name === 'error') {
           throw new PipeError(data.message || 'Something went wrong while answering.');
@@ -597,7 +625,16 @@ async function runPipeline(bot, question, asOf) {
 
 class PipeError extends Error {}
 
-function renderAnswer(bot, box, data, usedQuery) {
+// FastAPI error bodies vary: a string `detail` (HTTPException) or an array of
+// field errors (422 validation). Coerce either into one readable line.
+function detailMessage(j, fallback) {
+  const d = j && j.detail;
+  if (typeof d === 'string' && d) return d;
+  if (Array.isArray(d) && d[0] && d[0].msg) return d[0].msg;
+  return fallback;
+}
+
+function renderAnswer(bot, box, data, usedQuery, fromCache) {
   // Resolver maps a [n] marker to its citation object (or null if unused).
   const byN = new Map((data.citations || []).map((c) => [String(c.n), c]));
   const resolve = (n) => byN.get(String(n)) || null;
@@ -631,6 +668,7 @@ function renderAnswer(bot, box, data, usedQuery) {
     lb.append(svgIcon('i-globe'), document.createTextNode(LANG_NAME[data.language]));
     meta.append(lb);
   }
+  if (fromCache) meta.append(el('span', 'badge badge--muted', 'From cache'));
 
   const tools = el('div', 'answer-tools');
   const copy = el('button', 'tool-btn');
