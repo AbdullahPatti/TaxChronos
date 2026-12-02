@@ -60,8 +60,8 @@ def embed(source, chunks):
     return known
 
 
-def upload(source, chunks, embeddings, pool, vector):
-    with pool.connection() as conn:
+def upload(source, chunks, embeddings, connection, vector):
+    with connection() as conn:
         stored = {r["id"] for r in conn.execute("select id from chunks where source = %s", (source["id"],))}
         stale = stored - {c["id"] for c in chunks}
         conn.execute("delete from chunks where id = any(%s)", (list(stale),))
@@ -69,7 +69,7 @@ def upload(source, chunks, embeddings, pool, vector):
     print(f"{source['id']}: {len(fresh)} to upload, {len(stale)} removed")
     for start in range(0, len(fresh), BATCH):
         batch = fresh[start:start + BATCH]
-        with pool.connection() as conn, conn.cursor() as cur:
+        with connection() as conn, conn.cursor() as cur:
             cur.executemany(
                 """insert into chunks (id, source, title, section, page, content, amendments, effective_from, effective_to, embedding)
                    values (%(id)s, %(source)s, %(title)s, %(section)s, %(page)s, %(content)s, %(amendments)s,
@@ -86,12 +86,12 @@ def main(ids):
     if not os.getenv("DATABASE_URL"):
         print(f"DATABASE_URL is not set. Embeddings are saved in {CACHE}; set it and run this again to upload.")
         return
-    from pipeline.store import pool, vector
+    from pipeline.store import connection, vector
 
-    with pool.connection() as conn:
+    with connection() as conn:
         conn.execute((ROOT / "db" / "schema.sql").read_text(encoding="utf-8"))
     for s, chunks, embeddings in prepared:
-        upload(s, chunks, embeddings, pool, vector)
+        upload(s, chunks, embeddings, connection, vector)
 
 
 if __name__ == "__main__":
