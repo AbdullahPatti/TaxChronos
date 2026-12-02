@@ -12,7 +12,7 @@ TaxChronos answers a tax question from the text of the law itself: it finds the 
 
 ## Phase 1: the data
 
-This is a retrieval project, so the dataset is a **text corpus**, not a table. There is no target variable and nothing to scale; the equivalent work is parsing, cleaning and chunking the documents, then checking the result. The full report, with outputs, is [`notebooks/data_report.ipynb`](notebooks/data_report.ipynb).
+This is a retrieval project, so the dataset is a **text corpus**, not a table. There is no target variable and nothing to scale; the equivalent work is parsing, cleaning and chunking the documents, then checking the result.
 
 ### Dataset
 
@@ -38,7 +38,7 @@ The raw PDFs are too large for the repo. Download them into `data/raw/` with the
 | `FEM_06`, `FEM_10`, `FEM_12`, `FEM_14`, `FEM_21` | SBP Foreign Exchange Manual, chapters 6, 10, 12, 14, 21 | 110 | 251 | [sbp.org.pk/fe_manual](https://www.sbp.org.pk/fe_manual/index.htm) |
 | `IRIS_MANUAL` | FBR IRIS 2.0 Return Filing Manual | 23 | 23 | [fbr.gov.pk](https://www.fbr.gov.pk), saved as `IRIS_Return_Manual.pdf` |
 
-The exact file name each document needs is in [`sources.json`](sources.json). You do not need the PDFs to run the notebook: it reads the cleaned data that is already in the repo.
+The exact file name each document needs is in [`sources.json`](sources.json). You do not need the PDFs to run the app: the cleaned data is already in the repo.
 
 ### Cleaning steps
 
@@ -56,7 +56,7 @@ All cleaning is done by [`ingestion/parse.py`](ingestion/parse.py), configured p
 | Fragments with almost no text | dropped |
 | Duplicates | chunk ids are content hashes, so identical chunks collapse into one |
 
-The notebook then audits the result:
+The result was then audited:
 
 | Check | Result |
 |---|---|
@@ -90,14 +90,7 @@ The notebook then audits the result:
 
 ![Evaluation set](images/eval_set.png)
 
-### Run the notebook
-
-```bash
-pip install -r notebooks/requirements.txt
-jupyter nbconvert --to notebook --execute --inplace notebooks/data_report.ipynb
-```
-
-Or open `notebooks/data_report.ipynb` in VS Code or Jupyter and run all cells. It rewrites the charts in `images/`.
+### Rebuild the dataset
 
 To rebuild the cleaned dataset from the PDFs:
 
@@ -129,7 +122,7 @@ flowchart TD
 | Router / grader | `gemini-3.5-flash-lite` | Cheap, fast calls on the hot path |
 | Answers | `gemini-3.8-flash`, falls back to `gemini-3.5-flash` on overload | The strongest model, used only for the call that matters |
 | API | FastAPI, Server-Sent Events | Streams each graph step to the UI as it happens |
-| UI | `frontend/index.html`, served by the API | One deploy, no CORS, no build step |
+| UI | `frontend/` (landing page + Q&A), served by the API at `/` and `/static` | One deploy, no CORS, no build step |
 | Hosting | Render (API + UI), Supabase (data) | Both free tier |
 
 ### Corrective (agentic) RAG
@@ -153,7 +146,7 @@ The FBR PDF is the consolidated text *as amended up to 30 June 2026*. Its footno
 - **Current text** is indexed with its amendment notes attached, so answers can say *"changed by Finance Act 2026"*.
 - **Superseded text** quoted in a footnote becomes its own chunk with `effective_to = <Finance Act year>-07-01`. 820 historical versions come out of the ITO this way.
 
-`hybrid_search(as_of)` keeps only chunks where `effective_from ≤ as_of < effective_to`. Pick a past date in the UI and you get the law as it stood then. For example, Division IVA was a flat 1% before July 2022.
+`hybrid_search(as_of)` keeps only chunks where `effective_from ≤ as_of < effective_to`. Pass `as_of` to the API and you get the law as it stood then (the website always answers for today). For example, Division IVA was a flat 1% before July 2022.
 
 ### Data model
 
@@ -169,8 +162,7 @@ Chunk ids are content hashes, so re-indexing is incremental: unchanged chunks ar
 ```
 sources.json            registry of documents to ingest
 data/processed/         cleaned dataset: one JSON file of chunks per document
-notebooks/              data report: cleaning audit, EDA, preprocessing
-images/                 charts saved by the notebook
+images/                 charts of the data audit
 ingestion/parse.py      PDF → section-aware chunks + amendments + superseded versions
 data/transcripts/       saved text of scanned pages, reused by the parser
 indexing/index.py       migrate schema, embed, upsert into Supabase (resumable)
@@ -181,7 +173,7 @@ pipeline/llm.py         Gemini: embed, ask, model fallback
 pipeline/store.py       Postgres: hybrid search
 pipeline/naive_baseline.py   dense top-4 → answer (the control group)
 api/main.py             FastAPI: /chat (SSE), /ask, /sources, /health, per-IP rate limit
-frontend/index.html     chat UI
+frontend/               landing page and Q&A: HTML, CSS, JS, Gazpacho fonts
 eval/ragas_suite.py     RAGAS: naive vs crag
 render.yaml             Render blueprint
 ```
@@ -205,7 +197,7 @@ python indexing/index.py             # embed new chunks → Supabase (resumable)
 
 | Method | Path | What it does |
 |---|---|---|
-| `GET` | `/` | Chat UI |
+| `GET` | `/` | Website: landing page and Q&A |
 | `POST` | `/chat` | `{"question": "...", "as_of": "2021-01-15"}` → Server-Sent Events: one `step` per graph node, then `answer` (or `error`) |
 | `POST` | `/ask` | Same body, one JSON response: `answer`, `citations`, `as_of`, `language`, `query` |
 | `GET` | `/sources` | Documents in the index with current and superseded chunk counts |

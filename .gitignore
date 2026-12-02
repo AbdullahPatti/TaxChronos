@@ -8,3 +8,12 @@ data/raw/
 .vscode/
 *.log
 cache/
+
+video/out/
+
+# kept locally, not part of the repository
+notebooks/
+Context/
+docs/
+dataset_links.txt
+.claude/
