@@ -196,7 +196,7 @@ Environment variables:
 | `GROQ_MODEL` | no | Groq model for the fallback, default `openai/gpt-oss-120b` |
 | `FAST_MODEL`, `SMART_MODEL`, `FALLBACK_MODEL` | no | Gemini models for routing and grading, for the answer, and to try next |
 
-Each provider gets a 20 second timeout and one retry. The log says which provider answered each call.
+Each call gets a 20 second timeout. With Groq set, Gemini moves on without retrying and Groq retries once; without it, Gemini retries once. The log says which provider answered each call.
 
 That is all a teammate needs: the index is already in Supabase. Only when documents change:
 

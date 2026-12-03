@@ -26,11 +26,14 @@ BUSY = "The AI service is busy right now. Please try again in a minute."
 FAILED = "Something went wrong while answering. Please try again."
 BRACKETS = str.maketrans("【】", "[]")  # gpt-oss cites as 【1】; the app reads [1]
 
-# One retry at most. Quota errors (429) are not retried on the same model: generate() moves straight to the
-# next model, which answers in seconds instead of waiting out the free-tier limit.
+# One retry at most, and none when Groq is there to take over: a hung model would otherwise cost two full
+# timeouts before the fallback starts. Quota errors (429) are not retried on the same model: generate() moves
+# straight to the next model, which answers in seconds instead of waiting out the free-tier limit.
 QUICK = types.HttpOptions(
     timeout=TIMEOUT * 1000,
-    retry_options=types.HttpRetryOptions(attempts=2, initial_delay=1, max_delay=4, http_status_codes=[500, 502, 503, 504]),
+    retry_options=types.HttpRetryOptions(
+        attempts=1 if os.getenv("GROQ_API_KEY") else 2, initial_delay=1, max_delay=4, http_status_codes=[500, 502, 503, 504]
+    ),
 )
 PATIENT = types.HttpOptions(timeout=120_000, retry_options=types.HttpRetryOptions(attempts=8, initial_delay=5, max_delay=90))
 
