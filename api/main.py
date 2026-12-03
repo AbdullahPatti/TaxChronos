@@ -115,6 +115,11 @@ app.mount("/static", StaticFiles(directory=UI.parent), name="static")
 
 @app.get("/health")
 def health():
+    return {"ok": True}  # liveness only: Render restarts on failure, so a slow database must not fail it
+
+
+@app.get("/health/db")
+def health_db():
     try:
         store.ping()
     except Exception:

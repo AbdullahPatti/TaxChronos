@@ -53,17 +53,25 @@ def test_index_serves_ui(client):
         assert client.get(f"/static/{asset}").status_code == 200
 
 
-def test_health_ok(client, monkeypatch):
-    monkeypatch.setattr(store, "ping", lambda: None)
-    assert client.get("/health").json() == {"ok": True, "database": "ok"}
-
-
-def test_health_reports_database_down(client, monkeypatch):
+def test_health_ok_even_when_database_down(client, monkeypatch):
     def down():
         raise OSError("no route")
 
     monkeypatch.setattr(store, "ping", down)
-    response = client.get("/health")
+    assert client.get("/health").json() == {"ok": True}
+
+
+def test_health_db_ok(client, monkeypatch):
+    monkeypatch.setattr(store, "ping", lambda: None)
+    assert client.get("/health/db").json() == {"ok": True, "database": "ok"}
+
+
+def test_health_db_reports_database_down(client, monkeypatch):
+    def down():
+        raise OSError("no route")
+
+    monkeypatch.setattr(store, "ping", down)
+    response = client.get("/health/db")
     assert response.status_code == 503 and response.json()["ok"] is False
 
 
