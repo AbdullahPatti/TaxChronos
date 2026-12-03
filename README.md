@@ -120,7 +120,7 @@ flowchart TD
 | Retrieval | `hybrid_search()` SQL function (`db/schema.sql`) | Dense finds meaning, full-text finds `154A` and `0.25%`, and RRF fuses both |
 | Embeddings | `gemini-embedding-001`, 768-d | Multilingual, API-based, so the server stays small |
 | Router / grader | `gemini-3.5-flash-lite` | Cheap, fast calls on the hot path |
-| Answers | `gemini-3.8-flash`, falls back to `gemini-3.5-flash` on overload | The strongest model, used only for the call that matters |
+| Answers | `gemini-3.5-flash-lite`, falls back to `gemini-3.5-flash`, `gemini-3.8-flash`, `gemini-3.1-flash-lite` | Keeps answering on the free tier while the larger models are out of quota or overloaded; a model that hangs is dropped after 20 s |
 | API | FastAPI, Server-Sent Events | Streams each graph step to the UI as it happens |
 | UI | `frontend/` (landing page + Q&A), served by the API at `/` and `/static` | One deploy, no CORS, no build step |
 | Hosting | Render (API + UI), Supabase (data) | Both free tier |

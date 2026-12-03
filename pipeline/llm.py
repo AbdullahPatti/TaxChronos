@@ -8,8 +8,10 @@ from google.genai import errors, types
 load_dotenv()
 
 FAST = os.getenv("FAST_MODEL", "gemini-3.5-flash-lite")
-SMART = os.getenv("SMART_MODEL", "gemini-3.8-flash")
-FALLBACKS = os.getenv("FALLBACK_MODEL", "gemini-3.5-flash,gemini-3.1-flash-lite").split(",")
+# flash-lite answers too: on the free tier it is the model that keeps answering while the larger ones are
+# out of quota (429) or overloaded (503). They stay in the chain, tried when flash-lite fails.
+SMART = os.getenv("SMART_MODEL", "gemini-3.5-flash-lite")
+FALLBACKS = os.getenv("FALLBACK_MODEL", "gemini-3.5-flash,gemini-3.8-flash,gemini-3.1-flash-lite").split(",")
 # Gemini 3 models think before answering by default, which adds seconds to every call.
 # Routing and grading need almost none; the answer needs a little. Set to "" to use the model default.
 THINKING = {"fast": os.getenv("FAST_THINKING", "minimal"), "smart": os.getenv("SMART_THINKING", "low")}
@@ -21,11 +23,13 @@ BUSY = "The AI service is busy right now. Please try again in a minute."
 FAILED = "Something went wrong while answering. Please try again."
 
 # Quota errors (429) are not retried on the same model: generate() moves straight to the next model,
-# which answers in seconds instead of waiting out the free-tier limit.
+# which answers in seconds instead of waiting out the free-tier limit. A model that hangs is given up on after
+# 20 s (and one retry) and the next one is asked, instead of leaving the user waiting with no end.
 QUICK = types.HttpOptions(
+    timeout=20_000,
     retry_options=types.HttpRetryOptions(attempts=2, initial_delay=1, max_delay=4, http_status_codes=[500, 502, 503, 504])
 )
-PATIENT = types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=8, initial_delay=5, max_delay=90))
+PATIENT = types.HttpOptions(timeout=120_000, retry_options=types.HttpRetryOptions(attempts=8, initial_delay=5, max_delay=90))
 
 client = None
 
@@ -54,7 +58,7 @@ def embed(texts, task="RETRIEVAL_QUERY"):
 
 
 def can_fall_back(error):
-    return isinstance(error, errors.ServerError) or error.code in (404, 429)
+    return isinstance(error, (errors.ServerError, httpx.TransportError)) or error.code in (404, 429)
 
 
 def user_message(error):
@@ -68,7 +72,7 @@ def user_message(error):
 
 
 def rejects_thinking(error, config):
-    return error.code == 400 and config is not None and config.thinking_config is not None and "think" in str(error).lower()
+    return getattr(error, "code", None) == 400 and config is not None and config.thinking_config is not None and "think" in str(error).lower()
 
 
 def generate(model, prompt, config):
@@ -76,7 +80,7 @@ def generate(model, prompt, config):
     for candidate in chain:
         try:
             return get_client().models.generate_content(model=candidate, contents=prompt, config=config)
-        except errors.APIError as error:
+        except (errors.APIError, httpx.TransportError) as error:
             if rejects_thinking(error, config):
                 # This model does not accept the thinking level: ask it again with its default.
                 return generate(candidate, prompt, config.model_copy(update={"thinking_config": None}))
@@ -96,7 +100,7 @@ def stream(prompt, model=SMART, think=True):
                     sent = True
                     yield chunk.text
             return
-        except errors.APIError as error:
+        except (errors.APIError, httpx.TransportError) as error:
             if rejects_thinking(error, config) and not sent:
                 yield from stream(prompt, candidate, think=False)
                 return

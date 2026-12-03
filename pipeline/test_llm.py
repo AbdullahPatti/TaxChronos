@@ -44,6 +44,11 @@ def test_quota_overload_and_retired_models_fall_through():
     assert run_with({"primary": error(errors.ClientError, 404), "second": "ok"}) == ("ok", ["primary", "second"])
 
 
+def test_model_that_times_out_falls_through():
+    assert run_with({"primary": llm.httpx.ReadTimeout("slow"), "second": "ok"}) == ("ok", ["primary", "second"])
+    assert stream_with({"primary": llm.httpx.ReadTimeout("slow"), "second": ["a"]}) == ("a", ["primary", "second"])
+
+
 def test_bad_request_does_not_fall_through():
     result, calls = run_with({"primary": error(errors.ClientError, 400)})
     assert result.code == 400 and calls == ["primary"]
