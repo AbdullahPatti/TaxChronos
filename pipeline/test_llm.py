@@ -1,18 +1,12 @@
-import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-import groq
-import httpx
 from google.genai import errors
-from pydantic import BaseModel
 
 from pipeline import llm
-
-os.environ["GROQ_API_KEY"] = ""  # no test may reach the real Groq API; the ones that need it pass a fake
 
 
 def error(kind, code):
@@ -125,93 +119,11 @@ def test_quota_errors_are_not_retried_on_the_same_model():
     assert 429 not in llm.QUICK.retry_options.http_status_codes
 
 
-class Answer(BaseModel):
-    value: str
-
-
-def fake_gemini(outcome):
-    def generate_content(model, contents, config):
-        if isinstance(outcome, Exception):
-            raise outcome
-        return SimpleNamespace(parsed=Answer(value="gemini"), text=" gemini ")
-
-    def generate_content_stream(model, contents, config):
-        if isinstance(outcome, Exception):
-            raise outcome
-        yield SimpleNamespace(text="gemini")
-
-    return SimpleNamespace(models=SimpleNamespace(generate_content=generate_content, generate_content_stream=generate_content_stream))
-
-
-def fake_groq(outcome, calls):
-    def create(model, messages, temperature, stream=False, response_format=None):
-        calls.append(response_format)
-        if isinstance(outcome, Exception):
-            raise outcome
-        if stream:
-            return iter([SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=outcome))])])
-        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=outcome))])
-
-    return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
-
-
-def with_providers(gemini, backup, action):
-    """Run action with fake Gemini and Groq clients; backup=None means GROQ_API_KEY is not set."""
-    calls = []
-    real = llm.client, llm.backup, llm.FALLBACKS
-    llm.client, llm.FALLBACKS = fake_gemini(gemini), []
-    llm.backup = None if backup is None else fake_groq(backup, calls)
-    try:
-        return action(), calls
-    except Exception as raised:
-        return raised, calls
-    finally:
-        llm.client, llm.backup, llm.FALLBACKS = real
-
-
-def groq_error(kind, code):
-    return kind("x", response=httpx.Response(code, request=httpx.Request("POST", "https://groq")), body=None)
-
-
-def test_groq_is_not_called_when_gemini_answers():
-    assert with_providers("ok", '{"value": "groq"}', lambda: llm.ask("p", Answer)) == (Answer(value="gemini"), [])
-
-
-def test_groq_answers_when_gemini_is_overloaded_or_out_of_quota():
-    for gemini in (error(errors.ServerError, 503), error(errors.ClientError, 429), httpx.ReadTimeout("slow")):
-        result, calls = with_providers(gemini, '{"value": "groq"}', lambda: llm.ask("p", Answer))
-        assert result == Answer(value="groq") and calls[0]["json_schema"]["name"] == "Answer"
-        assert with_providers(gemini, " groq ", lambda: llm.ask("p")) == ("groq", [None])
-        assert with_providers(gemini, "groq", lambda: "".join(llm.stream("p"))) == ("groq", [None])
-    assert with_providers(httpx.ConnectError("down"), "rate 1%【2】", lambda: "".join(llm.stream("p")))[0] == "rate 1%[2]"
-
-
-def test_bad_request_is_not_sent_to_groq():
-    result, calls = with_providers(error(errors.ClientError, 400), "groq", lambda: llm.ask("p"))
-    assert result.code == 400 and calls == []
-
-
-def test_both_failing_gives_a_clear_message():
-    result, _ = with_providers(error(errors.ServerError, 503), groq_error(groq.RateLimitError, 429), lambda: llm.ask("p"))
-    assert llm.user_message(result) == llm.QUOTA
-    result, _ = with_providers(error(errors.ClientError, 429), groq_error(groq.InternalServerError, 503), lambda: llm.ask("p"))
-    assert llm.user_message(result) == llm.BUSY
-    timeout = groq.APITimeoutError(request=httpx.Request("POST", "https://groq"))
-    assert llm.user_message(with_providers(error(errors.ServerError, 503), timeout, lambda: llm.ask("p"))[0]) == llm.BUSY
+def test_user_message_says_why_no_answer_came():
+    assert llm.user_message(error(errors.ClientError, 429)) == llm.QUOTA
+    assert llm.user_message(error(errors.ServerError, 503)) == llm.BUSY
+    assert llm.user_message(llm.httpx.ReadTimeout("slow")) == llm.BUSY
     assert llm.user_message(ValueError("bug")) == llm.FAILED
-
-
-def test_without_groq_key_gemini_runs_alone():
-    real = llm.backup
-    llm.backup = None
-    try:
-        assert llm.get_backup() is None
-    finally:
-        llm.backup = real
-    assert with_providers("ok", None, lambda: llm.ask("p")) == ("gemini", [])
-    busy = error(errors.ServerError, 503)
-    assert with_providers(busy, None, lambda: llm.ask("p")) == (busy, [])
-    assert llm.user_message(busy) == llm.BUSY
 
 
 if __name__ == "__main__":

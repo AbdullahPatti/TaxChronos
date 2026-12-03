@@ -53,8 +53,6 @@ async def lifespan(app):
     for name in ("GOOGLE_API_KEY", "DATABASE_URL"):
         if not os.getenv(name):
             log.warning("%s is not set in .env; questions will fail until it is.", name)
-    if not os.getenv("GROQ_API_KEY"):
-        log.info("GROQ_API_KEY is not set: running on Gemini alone, with no fallback.")
     yield
     if not store.pool.closed:
         store.pool.close()
