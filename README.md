@@ -169,7 +169,7 @@ indexing/index.py       migrate schema, embed, upsert into Supabase (resumable)
 db/schema.sql           table, indexes, RLS, hybrid_search()
 pipeline/graph.py       LangGraph corrective RAG: route, retrieve, grade, rewrite, generate
 pipeline/prompts.py     every prompt in one place
-pipeline/llm.py         Gemini: embed, ask, model fallback
+pipeline/llm.py         Gemini (Groq fallback): embed, ask, model fallback
 pipeline/store.py       Postgres: hybrid search
 pipeline/naive_baseline.py   dense top-4 → answer (the control group)
 api/main.py             FastAPI: /chat (SSE), /ask, /sources, /health, /health/db, per-IP rate limit
@@ -182,9 +182,21 @@ render.yaml             Render blueprint
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env                 # GOOGLE_API_KEY and DATABASE_URL
+cp .env.example .env                 # GOOGLE_API_KEY and DATABASE_URL; GROQ_API_KEY optional
 python run.py                        # starts the server and opens http://localhost:8000 in your browser
 ```
+
+Environment variables:
+
+| Variable | Needed | What it does |
+|---|---|---|
+| `GOOGLE_API_KEY` | yes | Gemini, for embeddings and answers |
+| `DATABASE_URL` | yes | Supabase Postgres with the index |
+| `GROQ_API_KEY` | no | When every Gemini model is busy (503), out of quota (429) or times out, Groq answers instead. Leave it empty to run on Gemini alone |
+| `GROQ_MODEL` | no | Groq model for the fallback, default `openai/gpt-oss-120b` |
+| `FAST_MODEL`, `SMART_MODEL`, `FALLBACK_MODEL` | no | Gemini models for routing and grading, for the answer, and to try next |
+
+Each provider gets a 20 second timeout and one retry. The log says which provider answered each call.
 
 That is all a teammate needs: the index is already in Supabase. Only when documents change:
 
@@ -218,7 +230,7 @@ Optional settings: `ALLOWED_ORIGINS` (comma-separated, enables CORS for a fronte
 
 ## Deploy
 
-Push to GitHub, create a Render Blueprint from `render.yaml`, and set `GOOGLE_API_KEY` and `DATABASE_URL`. Point a free uptime monitor at `/health/db` every few minutes: it touches the database, which stops both the Render instance and the Supabase project from going to sleep.
+Push to GitHub, create a Render Blueprint from `render.yaml`, and set `GOOGLE_API_KEY` and `DATABASE_URL` (plus `GROQ_API_KEY` for the fallback). Point a free uptime monitor at `/health/db` every few minutes: it touches the database, which stops both the Render instance and the Supabase project from going to sleep.
 
 ## Adding a document
 
@@ -247,4 +259,5 @@ Both pipelines found the right source for all 20 questions. Tightening the answe
 
 - The section heading parser targets Pakistani statute layout. SROs and circulars will likely need their own rules.
 - Effective dates come from Finance Act years (1 July). Ordinances that take effect mid-year are approximated.
+- Groq has no embedding model, so searching the index still needs Gemini. If Gemini embeddings are down, questions fail even with the fallback set.
 - The rate limit is held in memory per instance. It's fine for one Render instance; move it to Postgres or Redis if you scale out.

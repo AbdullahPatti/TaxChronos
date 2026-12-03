@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from pipeline import store
+from pipeline import llm, store
 from pipeline.graph import graph
 
 REQUESTS_PER_MINUTE = int(os.getenv("REQUESTS_PER_MINUTE", "10"))
@@ -53,6 +53,8 @@ async def lifespan(app):
     for name in ("GOOGLE_API_KEY", "DATABASE_URL"):
         if not os.getenv(name):
             log.warning("%s is not set in .env; questions will fail until it is.", name)
+    if not os.getenv("GROQ_API_KEY"):
+        log.info("GROQ_API_KEY is not set: running on Gemini alone, with no fallback.")
     yield
     if not store.pool.closed:
         store.pool.close()
@@ -150,9 +152,9 @@ def ask(body: Question, request: Request):
     throttle(client_ip(request))
     try:
         state = graph.invoke({"question": body.question, "as_of": body.as_of})
-    except Exception:
+    except Exception as error:
         log.exception("answering failed")
-        raise HTTPException(502, "Something went wrong while answering. Please try again.")
+        raise HTTPException(502, llm.user_message(error))
     result = {**state["response"], "query": state.get("query")}
     remember(body, result)
     return result
@@ -188,9 +190,9 @@ def chat(body: Question, request: Request):
                         remember(body, {**state["response"], "query": query})
                         yield event("answer", state["response"])
             log.info("answered in %.1fs: %s", time.monotonic() - start, ", ".join(timings))
-        except Exception:
+        except Exception as error:
             log.exception("answering failed")
-            yield event("error", {"message": "Something went wrong while answering. Please try again."})
+            yield event("error", {"message": llm.user_message(error)})
 
     return StreamingResponse(
         stream(),

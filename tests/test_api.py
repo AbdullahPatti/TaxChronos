@@ -3,9 +3,10 @@ from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
+from google.genai import errors
 
 from api import main
-from pipeline import store
+from pipeline import llm, store
 
 ANSWER = {"answer": "Tax is 1% [1].", "citations": [{"n": 1, "section": "154A"}], "as_of": "2026-11-30", "language": "english"}
 
@@ -13,12 +14,13 @@ ANSWER = {"answer": "Tax is 1% [1].", "citations": [{"n": 1, "section": "154A"}]
 class FakeGraph:
     def __init__(self, fail=False):
         self.fail, self.calls = fail, []
+        self.error = fail if isinstance(fail, Exception) else RuntimeError("model down")
 
     def stream(self, state, stream_mode):
         self.calls.append(state)
         yield "updates", {"route": {"query": "income tax rate"}}
         if self.fail:
-            raise RuntimeError("model down")
+            raise self.error
         yield "custom", {"token": "Tax is "}
         yield "custom", {"token": "1% [1]."}
         yield "updates", {"generate": {"response": ANSWER}}
@@ -26,7 +28,7 @@ class FakeGraph:
     def invoke(self, state):
         self.calls.append(state)
         if self.fail:
-            raise RuntimeError("model down")
+            raise self.error
         return {"response": ANSWER, "query": "income tax rate"}
 
 
@@ -141,3 +143,14 @@ def test_answers_without_citations_are_not_cached(client, monkeypatch):
     client.post("/ask", json={"question": "hello"})
     client.post("/ask", json={"question": "hello"})
     assert len(graph.calls) == 2
+
+
+def test_provider_failures_get_a_clear_message(client, monkeypatch):
+    quota = errors.ClientError(429, {"error": {"code": 429, "message": "x", "status": "RESOURCE_EXHAUSTED"}}, None)
+    monkeypatch.setattr(main, "graph", FakeGraph(fail=quota))
+    response = client.post("/ask", json={"question": "tax?"})
+    assert response.status_code == 502 and response.json()["detail"] == llm.QUOTA
+    busy = errors.ServerError(503, {"error": {"code": 503, "message": "x", "status": "UNAVAILABLE"}}, None)
+    monkeypatch.setattr(main, "graph", FakeGraph(fail=busy))
+    error = events(client.post("/chat", json={"question": "tax now?"}).text)[-1]
+    assert error == ("error", json.dumps({"message": llm.BUSY}))
