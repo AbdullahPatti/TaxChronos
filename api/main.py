@@ -98,6 +98,12 @@ def throttle(ip):
 
 
 def client_ip(request):
+    # On Vercel every request arrives from its proxy, so the rate limit needs the visitor's address from
+    # this header. Vercel sets it itself; anywhere else a visitor could fake it, so it is ignored.
+    if os.getenv("VERCEL"):
+        forwarded = request.headers.get("x-vercel-forwarded-for", "").split(",")[0].strip()
+        if forwarded:
+            return forwarded
     return request.client.host if request.client else "unknown"
 
 
@@ -113,12 +119,13 @@ def index():
 app.mount("/static", StaticFiles(directory=UI.parent), name="static")
 
 
-@app.get("/health")
+# HEAD as well as GET: UptimeRobot's free plan only sends HEAD, and a GET-only route answers it with 405.
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     return {"ok": True}  # liveness only: Render restarts on failure, so a slow database must not fail it
 
 
-@app.get("/health/db")
+@app.api_route("/health/db", methods=["GET", "HEAD"])
 def health_db():
     try:
         store.ping()
