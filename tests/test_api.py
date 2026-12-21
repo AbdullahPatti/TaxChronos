@@ -77,6 +77,13 @@ def test_health_db_reports_database_down(client, monkeypatch):
     assert response.status_code == 503 and response.json()["ok"] is False
 
 
+@pytest.mark.parametrize("path", ["/health", "/health/db"])
+def test_health_answers_head(client, monkeypatch, path):
+    """UptimeRobot's free plan sends HEAD, never GET."""
+    monkeypatch.setattr(store, "ping", lambda: None)
+    assert client.head(path).status_code == 200
+
+
 def test_sources(client, monkeypatch):
     rows = [{"source": "ITO_2001", "title": "Income Tax Ordinance, 2001", "chunks": 10, "current": 7, "effective_from": date(2001, 7, 1)}]
     monkeypatch.setattr(store, "sources", lambda: rows)
@@ -120,6 +127,16 @@ def test_rate_limit(client, monkeypatch):
     monkeypatch.setattr(main, "REQUESTS_PER_MINUTE", 2)
     codes = [client.post("/ask", json={"question": f"tax {n}?"}).status_code for n in range(3)]
     assert codes == [200, 200, 429]
+
+
+@pytest.mark.parametrize("on_vercel, last", [(True, 200), (False, 429)])
+def test_rate_limit_counts_each_visitor_on_vercel(client, monkeypatch, on_vercel, last):
+    """Behind Vercel's proxy visitors are told apart by its header; elsewhere the header is not trusted."""
+    monkeypatch.setattr(main, "REQUESTS_PER_MINUTE", 1)
+    monkeypatch.setenv("VERCEL", "1") if on_vercel else monkeypatch.delenv("VERCEL", raising=False)
+    codes = [client.post("/ask", json={"question": f"tax {ip}?"}, headers={"x-vercel-forwarded-for": ip}).status_code
+             for ip in ("1.1.1.1", "2.2.2.2")]
+    assert codes == [200, last]
 
 
 def test_repeated_question_is_answered_from_cache(client):
