@@ -9,8 +9,16 @@ load_dotenv()
 
 ON_VERCEL = bool(os.getenv("VERCEL"))  # many short-lived copies share the pooler's 15 connections: keep few
 
+def serverless_url(url):
+    """On Vercel, use Supabase's transaction pooler (port 6543): the session pooler (5432) allows only
+    15 clients, and many short-lived copies of the app use them up."""
+    if ON_VERCEL and ".pooler.supabase.com:5432" in url:
+        return url.replace(".pooler.supabase.com:5432", ".pooler.supabase.com:6543")
+    return url
+
+
 pool = ConnectionPool(
-    os.getenv("DATABASE_URL", ""),
+    serverless_url(os.getenv("DATABASE_URL", "")),
     min_size=0 if ON_VERCEL else 1,
     max_size=int(os.getenv("DB_POOL_SIZE", "2" if ON_VERCEL else "4")),
     kwargs={"row_factory": dict_row, "prepare_threshold": None, "connect_timeout": 10},
