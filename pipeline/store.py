@@ -7,13 +7,15 @@ from psycopg_pool import ConnectionPool
 
 load_dotenv()
 
+ON_VERCEL = bool(os.getenv("VERCEL"))  # many short-lived copies share the pooler's 15 connections: keep few
+
 pool = ConnectionPool(
     os.getenv("DATABASE_URL", ""),
-    min_size=1,
-    max_size=int(os.getenv("DB_POOL_SIZE", "4")),
+    min_size=0 if ON_VERCEL else 1,
+    max_size=int(os.getenv("DB_POOL_SIZE", "2" if ON_VERCEL else "4")),
     kwargs={"row_factory": dict_row, "prepare_threshold": None, "connect_timeout": 10},
     check=ConnectionPool.check_connection,  # the database drops idle connections: test one before using it
-    max_idle=300,
+    max_idle=60 if ON_VERCEL else 300,
     open=False,
 )
 
