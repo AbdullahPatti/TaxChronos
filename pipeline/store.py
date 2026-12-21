@@ -11,18 +11,20 @@ pool = ConnectionPool(
     os.getenv("DATABASE_URL", ""),
     min_size=1,
     max_size=int(os.getenv("DB_POOL_SIZE", "4")),
-    kwargs={"row_factory": dict_row, "prepare_threshold": None},
+    kwargs={"row_factory": dict_row, "prepare_threshold": None, "connect_timeout": 10},
+    check=ConnectionPool.check_connection,  # the database drops idle connections: test one before using it
+    max_idle=300,
     open=False,
 )
 
 
-def connection():
+def connection(timeout=None):
     """Borrow a connection, opening the pool on first use so importing this module never touches the network."""
     if pool.closed:
         if not os.getenv("DATABASE_URL"):
             raise RuntimeError("DATABASE_URL is not set")
         pool.open()
-    return pool.connection()
+    return pool.connection(timeout=timeout)
 
 
 def vector(values):
@@ -48,5 +50,5 @@ def sources():
 
 
 def ping():
-    with connection() as conn:
+    with connection(timeout=10) as conn:  # answer before the uptime monitor gives up at 30 s
         conn.execute("select 1")
